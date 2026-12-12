@@ -3,7 +3,7 @@ import { LuLanguages, LuMoon, LuSearch, LuSun } from "react-icons/lu";
 import { useTheme } from "../../context/ThemeContext.jsx";
 
 const controlClass =
-  "flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-fg";
+  "flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-fg transition duration-150 hover:border-brand hover:bg-fg/5 active:scale-95";
 
 export default function PageHeader({ title, subtitle }) {
   const { t, i18n } = useTranslation();
@@ -29,7 +29,7 @@ export default function PageHeader({ title, subtitle }) {
             type="search"
             aria-label={t("topbar.search")}
             placeholder={t("topbar.search")}
-            className="h-11 w-full min-w-0 rounded-xl border border-line bg-surface pr-3 pl-10 text-sm text-fg placeholder:text-muted sm:w-56"
+            className="h-11 w-full min-w-0 rounded-xl border border-line bg-surface pr-3 pl-10 text-sm text-fg placeholder:text-muted sm:w-56 transition duration-150 hover:border-brand focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
           />
         </div>
 

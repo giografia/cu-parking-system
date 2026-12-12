@@ -9,6 +9,22 @@
   --c-brand: #2563eb;
   --c-on-brand: #ffffff;
   --c-side: #2563eb;
+  --c-soft: #e8effe;
+  --c-track: #e1e7f5;
+  --c-accent: #f59e42;
+  --c-on-accent: #1a1203;
+  --c-free-bg: #dcfce7;
+  --c-free-fg: #166534;
+  --c-occ-bg: #fee2e2;
+  --c-occ-fg: #991b1b;
+  --c-book-bg: #fef0dc;
+  --c-book-fg: #8a4b06;
+  --c-vip-bg: #ede9fe;
+  --c-vip-fg: #5b21b6;
+  --c-info-bg: #e8effe;
+  --c-info-fg: #1d4ed8;
+  --c-neutral-bg: #eef1f8;
+  --c-neutral-fg: #101a33;
 }
 
 /*dark mode colors*/
@@ -21,11 +37,39 @@
   --c-brand: #6ca0ff;
   --c-on-brand: #0a1020;
   --c-side: #162447;
+  --c-soft: #1b2a4d;
+  --c-track: #24304d;
+  --c-accent: #f59e42;
+  --c-on-accent: #1a1203;
+  --c-free-bg: #14352a;
+  --c-free-fg: #86efac;
+  --c-occ-bg: #3f1d22;
+  --c-occ-fg: #fca5a5;
+  --c-book-bg: #3a2a12;
+  --c-book-fg: #fcd34d;
+  --c-vip-bg: #2e2252;
+  --c-vip-fg: #c4b5fd;
+  --c-info-bg: #1b2a4d;
+  --c-info-fg: #9dbbff;
+  --c-neutral-bg: #1d2847;
+  --c-neutral-fg: #e5ecfa;
 }
 
 @theme {
   --font-sans:
     "Manrope", "Noto Sans Georgian", ui-sans-serif, system-ui, sans-serif;
+  --animate-fade-up: fade-up 0.3s ease-out;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 @theme inline {
@@ -37,6 +81,22 @@
   --color-brand: var(--c-brand);
   --color-on-brand: var(--c-on-brand);
   --color-side: var(--c-side);
+  --color-soft: var(--c-soft);
+  --color-track: var(--c-track);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-free-bg: var(--c-free-bg);
+  --color-free-fg: var(--c-free-fg);
+  --color-occ-bg: var(--c-occ-bg);
+  --color-occ-fg: var(--c-occ-fg);
+  --color-book-bg: var(--c-book-bg);
+  --color-book-fg: var(--c-book-fg);
+  --color-vip-bg: var(--c-vip-bg);
+  --color-vip-fg: var(--c-vip-fg);
+  --color-info-bg: var(--c-info-bg);
+  --color-info-fg: var(--c-info-fg);
+  --color-neutral-bg: var(--c-neutral-bg);
+  --color-neutral-fg: var(--c-neutral-fg);
 }
 
 @layer base {

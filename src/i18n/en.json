@@ -27,5 +27,41 @@
     "occupied": "Occupied",
     "booked": "Pre-booked",
     "vip": "VIP"
+  },
+  "spaceStatus": {
+    "free": "Free",
+    "occupied": "Occupied",
+    "booked": "Pre-booked",
+    "vip": "VIP spaces"
+  },
+  "dashboard": {
+    "title": "Parking overview",
+    "subtitle": "Lot A · updated just now",
+    "occupancy": "Occupancy",
+    "occupancySub": "{{used}} of {{total}} spaces are occupied or reserved",
+    "aiTitle": "AI suggestion",
+    "aiText": "The nearest free space to the main entrance is A7, about a 40 second walk.",
+    "aiButton": "View on map"
+  },
+  "tariffs": {
+    "title": "Tariffs",
+    "perHour": "Price per hour",
+    "now": "Now",
+    "day": "Day",
+    "evening": "Evening",
+    "night": "Night"
+  },
+  "log": {
+    "title": "Recent entries and exits",
+    "plate": "Plate",
+    "event": "Event",
+    "time": "Time",
+    "note": "Note",
+    "entry": "Entry",
+    "exit": "Exit",
+    "early": "Early {{minutes}} min",
+    "onTime": "On time",
+    "late": "Late {{minutes}} min",
+    "paid": "Paid {{amount}}"
   }
 }

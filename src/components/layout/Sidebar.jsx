@@ -34,7 +34,7 @@ export default function Sidebar({ open, onClose }) {
             end={end}
             onClick={onClose}
             className={({ isActive }) =>
-              `flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm ${
+              `flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-3 text-sm transition duration-150 active:scale-[0.98] ${
                 isActive
                   ? "bg-white/20 font-bold"
                   : "font-medium hover:bg-white/10"

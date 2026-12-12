@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LuMenu } from "react-icons/lu";
 import Sidebar from "./Sidebar.jsx";
@@ -8,6 +8,7 @@ import Logo from "./Logo.jsx";
 export default function AppLayout() {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -45,7 +46,10 @@ export default function AppLayout() {
           <Logo />
         </div>
 
-        <main className="mx-auto flex max-w-350 flex-col gap-6 px-4 py-5 sm:px-8 sm:py-6">
+        <main
+          key={pathname}
+          className="mx-auto flex max-w-350 flex-col gap-6 px-4 py-5 sm:px-8 sm:py-6"
+        >
           <Outlet />
         </main>
       </div>
