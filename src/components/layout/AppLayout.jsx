@@ -1,0 +1,54 @@
+import { useEffect, useState } from "react";
+import { Outlet } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { LuMenu } from "react-icons/lu";
+import Sidebar from "./Sidebar.jsx";
+import Logo from "./Logo.jsx";
+
+export default function AppLayout() {
+  const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(event) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  return (
+    <div className="min-h-screen lg:flex">
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-3 bg-side px-4 py-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t("nav.open")}
+            aria-expanded={menuOpen}
+            aria-controls="app-sidebar"
+            className="flex size-11 items-center justify-center rounded-lg border border-white/40 text-white"
+          >
+            <LuMenu aria-hidden="true" size={22} />
+          </button>
+          <Logo />
+        </div>
+
+        <main className="mx-auto flex max-w-350 flex-col gap-6 px-4 py-5 sm:px-8 sm:py-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

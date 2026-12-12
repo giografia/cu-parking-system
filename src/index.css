@@ -1,1 +1,47 @@
 @import "tailwindcss";
+
+:root {
+  --c-page: #f6f8fe;
+  --c-surface: #ffffff;
+  --c-fg: #101a33;
+  --c-muted: #5a6a8c;
+  --c-line: #e1e7f5;
+  --c-brand: #2563eb;
+  --c-on-brand: #ffffff;
+  --c-side: #2563eb;
+}
+
+/*dark mode colors*/
+[data-theme="dark"] {
+  --c-page: #0b1224;
+  --c-surface: #131c34;
+  --c-fg: #e5ecfa;
+  --c-muted: #9aa8c6;
+  --c-line: #24304d;
+  --c-brand: #6ca0ff;
+  --c-on-brand: #0a1020;
+  --c-side: #162447;
+}
+
+@theme {
+  --font-sans:
+    "Manrope", "Noto Sans Georgian", ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-page: var(--c-page);
+  --color-surface: var(--c-surface);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-brand: var(--c-brand);
+  --color-on-brand: var(--c-on-brand);
+  --color-side: var(--c-side);
+}
+
+@layer base {
+  body {
+    background: var(--c-page);
+    color: var(--c-fg);
+  }
+}

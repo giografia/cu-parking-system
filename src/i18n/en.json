@@ -1,0 +1,31 @@
+{
+  "app": {
+    "name": "CU Parking",
+    "university": "Caucasus University",
+    "lotInfo": "Lot A · {{count}} spaces"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "open": "Open menu",
+    "close": "Close menu",
+    "dashboard": "Dashboard",
+    "spaces": "Spaces and booking",
+    "traffic": "Traffic log",
+    "tariffs": "Tariffs",
+    "ai": "AI tools"
+  },
+  "topbar": {
+    "search": "Search plate number",
+    "language": "Switch language",
+    "otherLang": "ქართული",
+    "themeToDark": "Switch to dark mode",
+    "themeToLight": "Switch to light mode",
+    "admin": "Admin"
+  },
+  "status": {
+    "free": "Free",
+    "occupied": "Occupied",
+    "booked": "Pre-booked",
+    "vip": "VIP"
+  }
+}
