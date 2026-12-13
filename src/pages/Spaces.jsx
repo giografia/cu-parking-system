@@ -9,11 +9,16 @@ import PaymentModal from "../components/spaces/PaymentModal";
 
 export default function Spaces() {
   const { t } = useTranslation();
-  const { spaces, bookSpace, lotId, setLotId } = useParking();
-  const [selectedId, setSelectedId] = useState(null);
+  const { spaces, bookSpace, lotId, setLotId, selectedId, setSelectedId } =
+    useParking();
   const [pending, setPending] = useState(null);
 
   const lotSpaces = spaces.filter((s) => s.lotId === lotId);
+
+  const selected =
+    lotSpaces.find((s) => s.id === selectedId)?.status === "free"
+      ? selectedId
+      : null;
 
   function handleLotChange(id) {
     setLotId(id);
@@ -42,12 +47,12 @@ export default function Spaces() {
           lotId={lotId}
           onLotChange={handleLotChange}
           spaces={lotSpaces}
-          selectedId={selectedId}
+          selectedId={selected}
           onPick={handlePick}
           className="min-w-0 flex-[999_1_480px]"
         />
         <BookingPanel
-          selectedId={selectedId}
+          selectedId={selected}
           onBook={handleBook}
           className="min-w-0 flex-[1_1_300px]"
         />

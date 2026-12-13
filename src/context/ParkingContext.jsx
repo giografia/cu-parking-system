@@ -37,6 +37,7 @@ export function ParkingProvider({ children }) {
     setLog((prev) => [{ id: crypto.randomUUID(), ...row }, ...prev]);
   }
   const [lotId, setLotId] = useState(LOTS[0].id);
+  const [selectedId, setSelectedId] = useState(null);
 
   //save every time bookings change
   useEffect(() => {
@@ -77,6 +78,7 @@ export function ParkingProvider({ children }) {
     bookSpace,
     lotId,
     setLotId,
+    selectedId,
     log: sortedLog,
     parked,
     addLogEntry,
