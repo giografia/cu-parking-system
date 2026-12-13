@@ -41,3 +41,22 @@ for (let m = OPEN_HOUR * 60; m <= CLOSE_HOUR * 60; m += 30) {
     `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`,
   );
 }
+
+//splits a stay into tariff parts: [{ id, minutes, amount }]
+//returns [] for an invalid stay (same rules as calcFee)
+export function feeBreakdown(from, to) {
+  if (calcFee(from, to) === 0) return [];
+  const start = timeToMinutes(from);
+  const end = timeToMinutes(to);
+
+  return TARIFFS.map((t) => {
+    const s = Math.max(start, t.start * 60);
+    const e = Math.min(end, t.end * 60);
+    const minutes = Math.max(0, e - s);
+    return {
+      id: t.id,
+      minutes,
+      amount: Math.round(((minutes * t.price) / 60) * 100) / 100,
+    };
+  }).filter((part) => part.minutes > 0);
+}

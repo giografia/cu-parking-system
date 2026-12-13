@@ -53,6 +53,20 @@ function formatExpiry(v) {
   return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
 }
 
+//Georgian plate format: AA-123-BB
+const PLATE_RE = /^[A-Z]{2}-\d{3}-[A-Z]{2}$/;
+
+function formatPlate(v) {
+  //"tb482ks" turns into "TB-482-KS"
+  const raw = v
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 7);
+  return [raw.slice(0, 2), raw.slice(2, 5), raw.slice(5)]
+    .filter(Boolean)
+    .join("-");
+}
+
 //returns which error happened, or null if OK
 function expiryError(v) {
   const [mm, yy] = v.split("/");
@@ -75,9 +89,11 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
   const [cvc, setCvc] = useState("");
   const [touched, setTouched] = useState({});
   const [step, setStep] = useState("form"); //form | processing | success
+  const [plate, setPlate] = useState("");
 
   //error key per field (null = OK)
   const errors = {
+    plate: PLATE_RE.test(plate) ? null : "plate",
     name: name.trim().length < 2 ? "name" : null,
     card: digits(card).length !== 16 ? "card" : null,
     expiry: expiryError(expiry),
@@ -87,6 +103,7 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
 
   //is the field "finished" being typed?
   const complete = {
+    plate: plate.length === 9,
     name: false,
     card: digits(card).length === 16,
     expiry: expiry.length === 5,
@@ -121,7 +138,7 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
     setStep("processing");
     //fake bank delay
     setTimeout(() => {
-      onConfirm(booking);
+      onConfirm({ ...booking, plate });
       setStep("success");
     }, 1500);
   }
@@ -158,6 +175,22 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
             <p className="rounded-[10px] bg-book-bg px-3 py-2 text-xs font-semibold text-book-fg">
               {t("payment.simNote")}
             </p>
+
+            <Field
+              label={t("payment.plate")}
+              status={statusOf("plate")}
+              error={errorText("plate")}
+            >
+              <input
+                value={plate}
+                onChange={(e) => setPlate(formatPlate(e.target.value))}
+                onBlur={() => touch("plate")}
+                aria-invalid={statusOf("plate") === "invalid"}
+                placeholder="AA-123-BB"
+                autoComplete="off"
+                className={`${inputClass(statusOf("plate"))} font-bold tracking-wide`}
+              />
+            </Field>
 
             {/*booking summary */}
             <div className="flex items-center justify-between rounded-[10px] bg-soft p-3 text-sm">

@@ -4,6 +4,8 @@ import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 
 import Dashboard from "./pages/Dashboard.jsx";
 import Spaces from "./pages/Spaces.jsx";
+import Traffic from "./pages/Traffic.jsx";
+import Tariffs from "./pages/Tariffs.jsx";
 
 export default function App() {
   return (
@@ -11,14 +13,8 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="spaces" element={<Spaces />} />
-        <Route
-          path="traffic"
-          element={<PlaceholderPage titleKey="nav.traffic" />}
-        />
-        <Route
-          path="tariffs"
-          element={<PlaceholderPage titleKey="nav.tariffs" />}
-        />
+        <Route path="traffic" element={<Traffic />} />
+        <Route path="tariffs" element={<Tariffs />} />
         <Route path="ai" element={<PlaceholderPage titleKey="nav.ai" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -89,7 +89,9 @@
     "early": "Early {{minutes}} min",
     "onTime": "On time",
     "late": "Late {{minutes}} min",
-    "paid": "Paid {{amount}}"
+    "paid": "Paid {{amount}}",
+    "space": "Space",
+    "walkIn": "No booking"
   },
   "payment": {
     "title": "Payment",
@@ -109,7 +111,56 @@
       "expiryFormat": "Use MM/YY format",
       "expiryMonth": "Month must be 01–12",
       "expiryPast": "This card has expired",
-      "cvc": "CVC must be 3 digits"
+      "cvc": "CVC must be 3 digits",
+      "plate": "Format: AA-123-BB"
+    },
+    "plate": "License plate"
+  },
+  "traffic": {
+    "title": "Traffic log",
+    "subtitle": "Record vehicle entries and exits",
+    "formTitle": "Log a vehicle",
+    "plate": "License plate",
+    "space": "Space",
+    "selectSpace": "Choose a space",
+    "car": "Parked car",
+    "selectCar": "Choose a car",
+    "noCars": "No cars are parked right now",
+    "time": "Time",
+    "submitEntry": "Log entry",
+    "submitExit": "Log exit",
+    "logTitle": "Full log",
+    "all": "All",
+    "entries": "Entries",
+    "exits": "Exits",
+    "empty": "No records yet",
+    "errors": {
+      "plate": "Enter a plate number",
+      "space": "Choose a space",
+      "car": "Choose a car",
+      "closed": "Parking is open 08:00–23:00",
+      "alreadyParked": "This car is already parked",
+      "beforeEntry": "Exit must be after entry ({{time}})"
     }
+  },
+  "tariffsPage": {
+    "title": "Tariffs",
+    "subtitle": "Hourly parking rates by time of day",
+    "day": "Day rate",
+    "evening": "Evening rate",
+    "closed": "Closed",
+    "perHour": "hour",
+    "closedText": "No overnight parking",
+    "activeNow": "Active now",
+    "timelineTitle": "24-hour overview",
+    "now": "Now",
+    "calcTitle": "Fee calculator",
+    "from": "From",
+    "to": "To",
+    "total": "Total",
+    "duration": "{{h}} h {{m}} min",
+    "invalid": "End time must be after start time",
+    "hours": "{{h}} h",
+    "minutes": "{{m}} min"
   }
 }

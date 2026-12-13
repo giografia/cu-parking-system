@@ -34,9 +34,9 @@ export default function Spaces() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <PageHeader title={t("spaces.title")} subtitle={t("spaces.subtitle")} />
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-4">
         <LotMap
           lots={LOTS}
           lotId={lotId}
