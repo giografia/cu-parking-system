@@ -2,6 +2,7 @@ const VARIANTS = {
   free: "bg-free-bg text-free-fg",
   occupied: "bg-occ-bg text-occ-fg",
   booked: "bg-book-bg text-book-fg",
+  mine: "bg-brand/15 text-brand",
   vip: "bg-vip-bg text-vip-fg",
   info: "bg-info-bg text-info-fg",
   neutral: "bg-neutral-bg text-neutral-fg",

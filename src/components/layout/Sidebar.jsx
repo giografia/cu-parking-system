@@ -3,9 +3,15 @@ import { useTranslation } from "react-i18next";
 import { LuX } from "react-icons/lu";
 import { NAV_ITEMS } from "./navItems.js";
 import Logo from "./Logo.jsx";
+import { useParking } from "../../context/ParkingContext.jsx";
+import { useLocation } from "react-router-dom";
 
 export default function Sidebar({ open, onClose }) {
   const { t } = useTranslation();
+  const { spaces, lotId } = useParking();
+  const lotCount = spaces.filter((s) => s.lotId === lotId).length;
+  const { pathname } = useLocation();
+  const onSpaces = pathname === "/spaces";
 
   return (
     <aside
@@ -47,7 +53,11 @@ export default function Sidebar({ open, onClose }) {
         ))}
       </nav>
 
-      <p className="mt-auto text-xs">{t("app.lotInfo", { count: 40 })}</p>
+      {onSpaces && (
+        <p className="mt-auto text-xs">
+          {t("sidebar.lotInfo", { id: lotId, count: lotCount })}
+        </p>
+      )}
     </aside>
   );
 }

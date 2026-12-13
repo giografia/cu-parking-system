@@ -22,6 +22,9 @@
     "themeToLight": "Switch to light mode",
     "admin": "Admin"
   },
+  "sidebar": {
+    "lotInfo": "Lot {{id}} · {{count}} spaces"
+  },
   "status": {
     "free": "Free",
     "occupied": "Occupied",
@@ -41,7 +44,9 @@
     "occupancySub": "{{used}} of {{total}} spaces are occupied or reserved",
     "aiTitle": "AI suggestion",
     "aiText": "The nearest free space to the main entrance is A7, about a 40 second walk.",
-    "aiButton": "View on map"
+    "aiButton": "View on map",
+    "myBookings": "My bookings",
+    "noBookings": "You have no bookings yet."
   },
   "tariffs": {
     "title": "Tariffs",
@@ -66,6 +71,7 @@
       "free": "free",
       "occupied": "occupied",
       "booked": "pre-booked",
+      "mine": "My booking",
       "vip": "VIP"
     },
     "mapTitle": {
@@ -84,5 +90,26 @@
     "onTime": "On time",
     "late": "Late {{minutes}} min",
     "paid": "Paid {{amount}}"
+  },
+  "payment": {
+    "title": "Payment",
+    "simNote": "Simulation — no real payment is made. Don't enter a real card.",
+    "name": "Cardholder name",
+    "card": "Card number",
+    "expiry": "Expiry",
+    "pay": "Pay {{amount}}",
+    "processing": "Processing payment…",
+    "success": "Booking confirmed",
+    "successText": "Space {{id}} is booked for {{from}} – {{to}}.",
+    "done": "Done",
+    "close": "Close",
+    "errors": {
+      "name": "Enter the name shown on the card",
+      "card": "Card number must be 16 digits",
+      "expiryFormat": "Use MM/YY format",
+      "expiryMonth": "Month must be 01–12",
+      "expiryPast": "This card has expired",
+      "cvc": "CVC must be 3 digits"
+    }
   }
 }

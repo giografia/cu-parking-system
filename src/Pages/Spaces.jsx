@@ -3,14 +3,15 @@ import { useTranslation } from "react-i18next";
 import PageHeader from "../components/layout/PageHeader";
 import LotMap from "../components/spaces/LotMap";
 import BookingPanel from "../components/spaces/BookingPanel";
-import { SPACES } from "../data/spaces";
+import { useParking } from "../context/ParkingContext";
 import { LOTS } from "../data/lots";
+import PaymentModal from "../components/spaces/PaymentModal";
 
 export default function Spaces() {
   const { t } = useTranslation();
-  const [spaces, setSpaces] = useState(SPACES);
-  const [lotId, setLotId] = useState(LOTS[0].id);
+  const { spaces, bookSpace, lotId, setLotId } = useParking();
   const [selectedId, setSelectedId] = useState(null);
+  const [pending, setPending] = useState(null);
 
   const lotSpaces = spaces.filter((s) => s.lotId === lotId);
 
@@ -24,11 +25,11 @@ export default function Spaces() {
   }
 
   function handleBook(booking) {
-    setSpaces((prev) =>
-      prev.map((s) =>
-        s.id === booking.spaceId ? { ...s, status: "booked" } : s,
-      ),
-    );
+    setPending(booking); //opens the popup
+  }
+
+  function handleConfirm(booking) {
+    bookSpace(booking); //payment succeeded -> booked
     setSelectedId(null);
   }
 
@@ -51,6 +52,13 @@ export default function Spaces() {
           className="min-w-0 flex-[1_1_300px]"
         />
       </div>
+      {pending && (
+        <PaymentModal
+          booking={pending}
+          onConfirm={handleConfirm}
+          onClose={() => setPending(null)}
+        />
+      )}
     </div>
   );
 }

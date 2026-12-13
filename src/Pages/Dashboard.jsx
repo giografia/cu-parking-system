@@ -5,10 +5,12 @@ import OccupancyCard from "../components/dashboard/OccupancyCard";
 import TariffsCard from "../components/dashboard/TariffsCard";
 import AiSuggestionCard from "../components/dashboard/AiSuggestionCard";
 import TrafficLogCard from "../components/dashboard/TrafficLogCard";
-import { SPACES } from "../data/spaces";
+import { useParking } from "../context/ParkingContext";
+import MyBookingsCard from "../components/dashboard/MyBookingsCard";
 
 export default function Dashboard() {
   const { t } = useTranslation();
+  const { spaces } = useParking();
 
   return (
     <div className="flex flex-col gap-6">
@@ -16,10 +18,11 @@ export default function Dashboard() {
         title={t("dashboard.title")}
         subtitle={t("dashboard.subtitle")}
       />
-      <StatCards spaces={SPACES} />
+      <StatCards spaces={spaces} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
-        <OccupancyCard spaces={SPACES} />
+        <OccupancyCard spaces={spaces} />
         <TariffsCard />
+        <MyBookingsCard />
         <AiSuggestionCard />
       </div>
       <TrafficLogCard />

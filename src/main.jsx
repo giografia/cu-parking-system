@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./i18n";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
+import { ParkingProvider } from "./context/ParkingContext.jsx";
 
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
@@ -19,7 +20,9 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
-        <App />
+        <ParkingProvider>
+          <App />
+        </ParkingProvider>
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,

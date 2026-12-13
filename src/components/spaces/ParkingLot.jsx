@@ -21,12 +21,13 @@ const LABEL_FILL = {
   vip: "fill-vip-fg",
 };
 
-function bayClass(status, isSelected) {
+function bayClass(space, isSelected) {
   if (isSelected) return "fill-brand/20";
-  if (status === "free") {
+  if (space.mine) return "fill-brand/15";
+  if (space.status === "free") {
     return "fill-free-fg/10 transition-colors duration-150 group-hover:fill-free-fg/25 group-focus-visible:fill-free-fg/25";
   }
-  return BAY_FILL[status];
+  return BAY_FILL[space.status];
 }
 
 export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
@@ -155,14 +156,14 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         width={W - 6}
                         height={H - 6}
                         rx="4"
-                        className={bayClass(space.status, isSelected)}
+                        className={bayClass(space, isSelected)}
                       />
 
                       {space.status === "occupied" && (
                         <Car x={x} y={row.y} facingUp={!row.opensDown} />
                       )}
 
-                      {space.status === "booked" && (
+                      {space.status === "booked" && !space.mine && (
                         <>
                           <rect
                             x={x + 8}
@@ -186,6 +187,29 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         </>
                       )}
 
+                      {space.mine && (
+                        <>
+                          <rect
+                            x={x + 8}
+                            y={row.y + 8}
+                            width={W - 16}
+                            height={H - 16}
+                            rx="6"
+                            className="fill-none stroke-brand"
+                            strokeWidth="2"
+                          />
+                          <g
+                            transform={`translate(${x + W / 2} ${row.y + H / 2})`}
+                            className="fill-none stroke-brand"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                          >
+                            <circle cy="-4" r="4" />
+                            <path d="M-7 9a7 7 0 0 1 14 0" />
+                          </g>
+                        </>
+                      )}
+
                       {space.status === "vip" && (
                         <text
                           x={x + W / 2}
@@ -200,7 +224,7 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         </text>
                       )}
 
-                      {/* hover hint on free bays */}
+                      {/*hover hint on free bays */}
                       {isFree && !isSelected && (
                         <text
                           x={x + W / 2}
@@ -214,7 +238,7 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         </text>
                       )}
 
-                      {/* selected: inner outline + check badge */}
+                      {/*selected: inner outline + check badge */}
                       {isSelected && (
                         <>
                           <rect
@@ -248,7 +272,9 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         fontSize="11"
                         fontWeight="700"
                         className={
-                          isSelected ? "fill-brand" : LABEL_FILL[space.status]
+                          isSelected || space.mine
+                            ? "fill-brand"
+                            : LABEL_FILL[space.status]
                         }
                       >
                         {space.id}

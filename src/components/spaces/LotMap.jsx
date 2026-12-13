@@ -3,7 +3,7 @@ import Card from "../ui/Card";
 import Pill from "../ui/Pill";
 import ParkingLot from "./ParkingLot";
 
-const ORDER = ["free", "occupied", "booked", "vip"];
+const ORDER = ["free", "occupied", "booked", "mine", "vip"];
 
 export default function LotMap({
   lots,
@@ -16,7 +16,10 @@ export default function LotMap({
 }) {
   const { t } = useTranslation();
   const lot = lots.find((l) => l.id === lotId);
-  const count = (status) => spaces.filter((s) => s.status === status).length;
+  const count = (key) =>
+    key === "mine"
+      ? spaces.filter((s) => s.mine).length
+      : spaces.filter((s) => s.status === key && !s.mine).length;
 
   return (
     <Card className={className}>
