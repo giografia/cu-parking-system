@@ -15,7 +15,7 @@
     "ai": "AI tools"
   },
   "topbar": {
-    "search": "Search plate number",
+    "search": "Search plate or space",
     "language": "Switch language",
     "otherLang": "ქართული",
     "themeToDark": "Switch to dark mode",
@@ -39,7 +39,7 @@
   },
   "dashboard": {
     "title": "Parking overview",
-    "subtitle": "Lot A · updated just now",
+    "subtitle": "All lots · updated just now",
     "occupancy": "Occupancy",
     "occupancySub": "{{used}} of {{total}} spaces are occupied or reserved",
     "aiTitle": "AI suggestion",
@@ -76,7 +76,8 @@
     },
     "mapTitle": {
       "lot": "Lot {{id}}"
-    }
+    },
+    "closedToday": "Booking is closed for today. Parking opens at 08:00."
   },
   "log": {
     "title": "Recent entries and exits",
@@ -141,7 +142,8 @@
       "closed": "Parking is open 08:00–23:00",
       "alreadyParked": "This car is already parked",
       "beforeEntry": "Exit must be after entry ({{time}})"
-    }
+    },
+    "clearPlate": "Clear plate filter"
   },
   "tariffsPage": {
     "title": "Tariffs",
@@ -162,5 +164,13 @@
     "invalid": "End time must be after start time",
     "hours": "{{h}} h",
     "minutes": "{{m}} min"
+  },
+  "search": {
+    "spaces": "Spaces",
+    "plates": "Vehicles",
+    "empty": "No matches",
+    "parked": "Parked at {{space}}",
+    "booked": "Booked {{space}} · {{from}}–{{to}}",
+    "seen": "Last seen {{time}}"
   }
 }

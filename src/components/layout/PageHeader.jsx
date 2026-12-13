@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { LuLanguages, LuMoon, LuSearch, LuSun } from "react-icons/lu";
+import { LuLanguages, LuMoon, LuSun } from "react-icons/lu";
+import SearchBox from "./SearchBox.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 
 const controlClass =
@@ -19,19 +20,7 @@ export default function PageHeader({ title, subtitle }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative flex items-center">
-          <LuSearch
-            aria-hidden="true"
-            size={18}
-            className="pointer-events-none absolute left-3 text-muted"
-          />
-          <input
-            type="search"
-            aria-label={t("topbar.search")}
-            placeholder={t("topbar.search")}
-            className="h-11 w-full min-w-0 rounded-xl border border-line bg-surface pr-3 pl-10 text-sm text-fg placeholder:text-muted sm:w-56 transition duration-150 hover:border-brand focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
-          />
-        </div>
+        <SearchBox />
 
         <button
           type="button"

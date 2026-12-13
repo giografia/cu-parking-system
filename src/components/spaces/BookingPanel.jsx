@@ -2,21 +2,45 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "../ui/Card";
 import { LuChevronDown } from "react-icons/lu";
-import { calcFee, formatPrice, TIME_OPTIONS } from "../../lib/tariff";
+import {
+  calcFee,
+  formatPrice,
+  timeToMinutes,
+  TIME_OPTIONS,
+} from "../../lib/tariff";
+import { useParking } from "../../context/ParkingContext";
 
 const inputClass =
   "h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-line bg-page pl-2.5 pr-8 text-sm text-fg transition-colors hover:border-brand";
 
 export default function BookingPanel({ selectedId, onBook, className = "" }) {
   const { t } = useTranslation();
-  const [from, setFrom] = useState("14:00");
-  const [to, setTo] = useState("16:00");
-  const fee = calcFee(from, to);
+  const { now } = useParking();
+  const [from, setFrom] = useState(null);
+  const [to, setTo] = useState(null);
+
+  //the current half-hour still counts (at 17:41 you can pick 17:30)
+  const nowMin = timeToMinutes(now);
+  const fromOptions = TIME_OPTIONS.slice(0, -1).filter(
+    (time) => timeToMinutes(time) > nowMin - 30,
+  );
+
+  //if the picked time has passed (or nothing picked yet), use the first valid one
+  const start = fromOptions.includes(from) ? from : fromOptions[0];
+  const toOptions = TIME_OPTIONS.filter((time) => time > start);
+  const end = toOptions.includes(to)
+    ? to
+    : toOptions[Math.min(3, toOptions.length - 1)]; //default: 2 hours
+
+  const isClosed = fromOptions.length === 0; //after 22:30, nothing left today
+  const fee = isClosed ? 0 : calcFee(start, end);
 
   return (
     <Card title={t("spaces.bookTitle")} className={className}>
       {!selectedId ? (
         <p className="text-muted">{t("spaces.pickHint")}</p>
+      ) : isClosed ? (
+        <p className="text-muted">{t("spaces.closedToday")}</p>
       ) : (
         <div className="flex flex-col gap-3.5">
           <div className="flex items-center justify-between rounded-[10px] bg-soft p-3">
@@ -31,11 +55,11 @@ export default function BookingPanel({ selectedId, onBook, className = "" }) {
               {t("spaces.from")}
               <span className="relative">
                 <select
-                  value={from}
+                  value={start}
                   onChange={(e) => setFrom(e.target.value)}
                   className={inputClass}
                 >
-                  {TIME_OPTIONS.slice(0, -1).map((time) => (
+                  {fromOptions.map((time) => (
                     <option key={time} value={time}>
                       {time}
                     </option>
@@ -48,11 +72,11 @@ export default function BookingPanel({ selectedId, onBook, className = "" }) {
               {t("spaces.to")}
               <span className="relative">
                 <select
-                  value={to}
+                  value={end}
                   onChange={(e) => setTo(e.target.value)}
                   className={inputClass}
                 >
-                  {TIME_OPTIONS.slice(1).map((time) => (
+                  {toOptions.map((time) => (
                     <option key={time} value={time}>
                       {time}
                     </option>
@@ -71,7 +95,9 @@ export default function BookingPanel({ selectedId, onBook, className = "" }) {
           </div>
 
           <button
-            onClick={() => onBook({ spaceId: selectedId, from, to, fee })}
+            onClick={() =>
+              onBook({ spaceId: selectedId, from: start, to: end, fee })
+            }
             disabled={fee === 0}
             className="min-h-12 rounded-[10px] bg-brand text-[15px] font-bold text-on-brand
            transition duration-200 ease-out

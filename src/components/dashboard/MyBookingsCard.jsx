@@ -5,10 +5,12 @@ import { useParking } from "../../context/ParkingContext";
 
 export default function MyBookingsCard({ className = "" }) {
   const { t } = useTranslation();
-  const { bookings } = useParking();
+  const { activeBookings } = useParking();
 
   //earliest first
-  const sorted = [...bookings].sort((a, b) => a.from.localeCompare(b.from));
+  const sorted = [...activeBookings].sort((a, b) =>
+    a.from.localeCompare(b.from),
+  );
 
   return (
     <Card title={t("dashboard.myBookings")} className={className}>

@@ -63,7 +63,7 @@ export default function DayTimeline() {
       </div>
 
       {/*legend */}
-      <div className="mt-4 flex flex-wrap gap-4 text-xs font-semibold text-muted">
+      <div className="mt-auto flex flex-wrap gap-4 pt-4 text-xs font-semibold text-muted">
         {["day", "evening", "closed"].map((id) => (
           <span key={id} className="flex items-center gap-2">
             <span className={`size-3 rounded ${COLORS[id] ?? "bg-track"}`} />

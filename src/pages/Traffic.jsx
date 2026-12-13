@@ -5,6 +5,8 @@ import LogEventForm from "../components/traffic/LogEventForm";
 import TrafficTable from "../components/traffic/TrafficTable";
 import { useParking } from "../context/ParkingContext";
 import PageHeader from "../components/layout/PageHeader";
+import { useSearchParams } from "react-router-dom";
+import { LuX } from "react-icons/lu";
 
 const FILTERS = [
   { id: "all", key: "traffic.all" },
@@ -17,7 +19,11 @@ export default function Traffic() {
   const { log } = useParking();
   const [filter, setFilter] = useState("all");
 
-  const rows = filter === "all" ? log : log.filter((r) => r.event === filter);
+  const [params, setParams] = useSearchParams();
+  const plate = params.get("plate"); //set by the search box
+
+  let rows = filter === "all" ? log : log.filter((r) => r.event === filter);
+  if (plate) rows = rows.filter((r) => r.plate === plate);
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,7 +35,7 @@ export default function Traffic() {
         </div>
 
         <Card title={t("traffic.logTitle")}>
-          <div className="mb-3 flex gap-1">
+          <div className="mb-3 flex flex-wrap items-center gap-1">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
@@ -43,6 +49,16 @@ export default function Traffic() {
                 {t(f.key)}
               </button>
             ))}
+            {plate && (
+              <button
+                onClick={() => setParams({})}
+                aria-label={t("traffic.clearPlate")}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-3 py-1.5 text-xs font-bold tracking-wide text-brand transition hover:bg-brand/25"
+              >
+                {plate}
+                <LuX aria-hidden="true" size={14} />
+              </button>
+            )}
           </div>
           <TrafficTable rows={rows} />
         </Card>
