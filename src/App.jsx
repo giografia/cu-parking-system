@@ -3,16 +3,14 @@ import AppLayout from "./components/layout/AppLayout.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 
 import Dashboard from "./pages/Dashboard.jsx";
+import Spaces from "./pages/Spaces.jsx";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
-        <Route
-          path="spaces"
-          element={<PlaceholderPage titleKey="nav.spaces" />}
-        />
+        <Route path="spaces" element={<Spaces />} />
         <Route
           path="traffic"
           element={<PlaceholderPage titleKey="nav.traffic" />}

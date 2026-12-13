@@ -11,7 +11,7 @@ export default function TariffsCard() {
   return (
     <Card title={t("tariffs.title")}>
       {TARIFFS.map((tariff) => {
-        const isNow = tariff.id === current.id;
+        const isNow = tariff.id === current?.id;
         return (
           <div
             key={tariff.id}

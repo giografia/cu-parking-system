@@ -1,15 +1,43 @@
-import { TARIFFS } from "../data/tariffs";
+import { TARIFFS, OPEN_HOUR, CLOSE_HOUR } from "../data/tariffs";
 
 export function isHourInTariff(hour, tariff) {
-  //day range 8-18, evening range 18-23
-  return tariff.start < tariff.end
-    ? hour >= tariff.start && hour < tariff.end
-    : hour >= tariff.start || hour < tariff.end;
+  return hour >= tariff.start && hour < tariff.end;
 }
 
+//returns undefined when the parking is closed (23:00–08:00)
 export function getTariffAt(date = new Date()) {
   return TARIFFS.find((t) => isHourInTariff(date.getHours(), t));
 }
 
 export const formatHour = (h) => `${String(h).padStart(2, "0")}:00`;
 export const formatPrice = (n) => `${n.toFixed(2)} ₾`;
+
+export function timeToMinutes(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+//adds up the price minute by minute, so a booking that crosses
+// 18:00 is charged the right rate for each part.
+//returns 0 for an invalid booking (end before start, or outside opening hours).
+export function calcFee(from, to) {
+  if (!from || !to) return 0;
+  const start = timeToMinutes(from);
+  const end = timeToMinutes(to);
+  if (end <= start) return 0;
+  if (start < OPEN_HOUR * 60 || end > CLOSE_HOUR * 60) return 0;
+
+  let total = 0;
+  for (let m = start; m < end; m++) {
+    const tariff = TARIFFS.find((t) => isHourInTariff(Math.floor(m / 60), t));
+    total += tariff.price / 60;
+  }
+  return Math.round(total * 100) / 100;
+}
+// "08:00", "08:30", … "23:00"
+export const TIME_OPTIONS = [];
+for (let m = OPEN_HOUR * 60; m <= CLOSE_HOUR * 60; m += 30) {
+  TIME_OPTIONS.push(
+    `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`,
+  );
+}

@@ -48,8 +48,29 @@
     "perHour": "Price per hour",
     "now": "Now",
     "day": "Day",
-    "evening": "Evening",
-    "night": "Night"
+    "evening": "Evening"
+  },
+  "spaces": {
+    "title": "Spaces and booking",
+    "subtitle": "Pick a free space to reserve it",
+    "lot": "Lot {{id}}",
+    "bookTitle": "Book a space",
+    "pickHint": "Select a free space on the map to start a booking.",
+    "space": "Space",
+    "from": "From",
+    "to": "To",
+    "fee": "Estimated fee",
+    "book": "Book spot",
+    "simNote": "Payment is simulated in this demo.",
+    "legend": {
+      "free": "free",
+      "occupied": "occupied",
+      "booked": "pre-booked",
+      "vip": "VIP"
+    },
+    "mapTitle": {
+      "lot": "Lot {{id}}"
+    }
   },
   "log": {
     "title": "Recent entries and exits",

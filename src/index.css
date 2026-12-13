@@ -25,6 +25,12 @@
   --c-info-fg: #1d4ed8;
   --c-neutral-bg: #eef1f8;
   --c-neutral-fg: #101a33;
+  --c-asphalt: #d5dcea;
+  --c-lot-line: #ffffff;
+  --c-curb: #b9c3d8;
+  --c-aisle-mark: #f5f7fc;
+  --c-car: #f1f4fa;
+  --c-car-glass: #6b7a99;
 }
 
 /*dark mode colors*/
@@ -53,6 +59,12 @@
   --c-info-fg: #9dbbff;
   --c-neutral-bg: #1d2847;
   --c-neutral-fg: #e5ecfa;
+  --c-asphalt: #1a2340;
+  --c-lot-line: #8fa0c8;
+  --c-curb: #2b3760;
+  --c-aisle-mark: #2e3a63;
+  --c-car: #3a4770;
+  --c-car-glass: #0f1730;
 }
 
 @theme {
@@ -97,6 +109,12 @@
   --color-info-fg: var(--c-info-fg);
   --color-neutral-bg: var(--c-neutral-bg);
   --color-neutral-fg: var(--c-neutral-fg);
+  --color-asphalt: var(--c-asphalt);
+  --color-lot-line: var(--c-lot-line);
+  --color-curb: var(--c-curb);
+  --color-aisle-mark: var(--c-aisle-mark);
+  --color-car: var(--c-car);
+  --color-car-glass: var(--c-car-glass);
 }
 
 @layer base {
