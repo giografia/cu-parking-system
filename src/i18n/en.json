@@ -46,7 +46,9 @@
     "aiText": "The nearest free space to the main entrance is A7, about a 40 second walk.",
     "aiButton": "View on map",
     "myBookings": "My bookings",
-    "noBookings": "You have no bookings yet."
+    "noBookings": "You have no bookings yet.",
+    "vipTitle": "VIP plates",
+    "vipHint": "These plates can book VIP spaces for free."
   },
   "tariffs": {
     "title": "Tariffs",
@@ -77,7 +79,11 @@
     "mapTitle": {
       "lot": "Lot {{id}}"
     },
-    "closedToday": "Booking is closed for today. Parking opens at 08:00."
+    "closedToday": "Booking is closed for today. Parking opens at 08:00.",
+    "vipNote": "VIP space: only plates on the VIP list can book it.",
+    "vipFree": "Free (VIP)",
+    "vipBook": "Book VIP space",
+    "vipDenied": "This plate isn't on the VIP list, so you can't book this space."
   },
   "log": {
     "title": "Recent entries and exits",
@@ -143,7 +149,8 @@
       "alreadyParked": "This car is already parked",
       "beforeEntry": "Exit must be after entry ({{time}})"
     },
-    "clearPlate": "Clear plate filter"
+    "clearPlate": "Clear plate filter",
+    "simNote": "Stands in for the gate camera, which would read plates automatically."
   },
   "tariffsPage": {
     "title": "Tariffs",
@@ -172,5 +179,10 @@
     "parked": "Parked at {{space}}",
     "booked": "Booked {{space}} · {{from}}–{{to}}",
     "seen": "Last seen {{time}}"
+  },
+  "sim": {
+    "badge": "Simulated",
+    "demo": "Demo",
+    "mapHint": "Starting space statuses are sample data"
   }
 }

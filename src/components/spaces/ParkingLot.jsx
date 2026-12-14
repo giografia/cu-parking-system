@@ -27,6 +27,9 @@ function bayClass(space, isSelected) {
   if (space.status === "free") {
     return "fill-free-fg/10 transition-colors duration-150 group-hover:fill-free-fg/25 group-focus-visible:fill-free-fg/25";
   }
+  if (space.status === "vip") {
+    return "fill-vip-bg transition-colors duration-150 group-hover:fill-vip-fg/35 group-focus-visible:fill-vip-fg/35";
+  }
   return BAY_FILL[space.status];
 }
 
@@ -133,6 +136,7 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                 {row.spaces.map((space, i) => {
                   const x = x0 + i * W;
                   const isFree = space.status === "free";
+                  const canPick = isFree || space.status === "vip";
                   const isSelected = space.id === selectedId;
                   //number sits in the aisle, just outside the bay
                   const labelY = row.opensDown ? row.y + H + 15 : row.y - 7;
@@ -140,14 +144,14 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                   return (
                     <g
                       key={space.id}
-                      onClick={() => isFree && onPick(space.id)}
-                      onKeyDown={(e) => isFree && handleKey(e, space)}
-                      tabIndex={isFree ? 0 : -1}
-                      role={isFree ? "button" : undefined}
-                      aria-pressed={isFree ? isSelected : undefined}
+                      onClick={() => canPick && onPick(space.id)}
+                      onKeyDown={(e) => canPick && handleKey(e, space)}
+                      tabIndex={canPick ? 0 : -1}
+                      role={canPick ? "button" : undefined}
+                      aria-pressed={canPick ? isSelected : undefined}
                       aria-label={space.id}
                       className={
-                        isFree ? "group cursor-pointer outline-none" : ""
+                        canPick ? "group cursor-pointer outline-none" : ""
                       }
                     >
                       <rect
@@ -210,7 +214,7 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         </>
                       )}
 
-                      {space.status === "vip" && (
+                      {space.status === "vip" && !isSelected && (
                         <text
                           x={x + W / 2}
                           y={row.y + H / 2 + 5}

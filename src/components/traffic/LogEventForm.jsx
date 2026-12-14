@@ -5,6 +5,7 @@ import { useParking } from "../../context/ParkingContext";
 import { LOTS } from "../../data/lots";
 import { calcFee, timeToMinutes } from "../../lib/tariff";
 import { arrivalNote, isOpenAt, nowTime } from "../../lib/traffic";
+import SimBadge from "../ui/SimBadge";
 
 //Manually logging a vehicle in simulation, this will be done by a camera that monitors plate numbers on the gate in real life.
 const field =
@@ -77,6 +78,12 @@ export default function LogEventForm() {
   return (
     <Card title={t("traffic.formTitle")}>
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/*marks this form as a stand-in for the gate camera */}
+        <div className="flex items-start gap-2 rounded-xl bg-soft p-3">
+          <SimBadge />
+          <p className="text-xs text-muted">{t("traffic.simNote")}</p>
+        </div>
+
         <div className="flex gap-1 rounded-xl bg-soft p-1">
           <button
             type="button"

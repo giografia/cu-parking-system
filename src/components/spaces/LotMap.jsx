@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import Card from "../ui/Card";
 import Pill from "../ui/Pill";
 import ParkingLot from "./ParkingLot";
+import SimBadge from "../ui/SimBadge";
 
 const ORDER = ["free", "occupied", "booked", "mine", "vip"];
 
@@ -50,6 +51,11 @@ export default function LotMap({
             {t(`spaces.legend.${status}`)} · {count(status)}
           </Pill>
         ))}
+        <SimBadge
+          label={t("sim.demo")}
+          title={t("sim.mapHint")}
+          className="ml-auto"
+        />
       </div>
 
       <ParkingLot

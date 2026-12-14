@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "../ui/Card";
-import { LuChevronDown } from "react-icons/lu";
+import { LuChevronDown, LuCrown } from "react-icons/lu";
 import {
   calcFee,
   formatPrice,
@@ -9,15 +9,28 @@ import {
   TIME_OPTIONS,
 } from "../../lib/tariff";
 import { useParking } from "../../context/ParkingContext";
+import {
+  formatPlate,
+  isValidPlate,
+  isVipPlate,
+  normalizePlate,
+} from "../../lib/plates";
 
 const inputClass =
   "h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-line bg-page pl-2.5 pr-8 text-sm text-fg transition-colors hover:border-brand";
 
-export default function BookingPanel({ selectedId, onBook, className = "" }) {
+export default function BookingPanel({
+  selectedId,
+  isVip,
+  onBook,
+  className = "",
+}) {
   const { t } = useTranslation();
   const { now } = useParking();
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
+  const [plate, setPlate] = useState("");
+  const [error, setError] = useState(null); //{ id: spaceId, key: i18n key }
 
   //the current half-hour still counts (at 17:41 you can pick 17:30)
   const nowMin = timeToMinutes(now);
@@ -33,7 +46,27 @@ export default function BookingPanel({ selectedId, onBook, className = "" }) {
     : toOptions[Math.min(3, toOptions.length - 1)]; //default: 2 hours
 
   const isClosed = fromOptions.length === 0; //after 22:30, nothing left today
-  const fee = isClosed ? 0 : calcFee(start, end);
+  const fee = isClosed || isVip ? 0 : calcFee(start, end);
+  const errorKey = error?.id === selectedId ? error.key : null; //error only for the space it happened on
+
+  function handleClick() {
+    if (!isValidPlate(plate)) {
+      setError({ id: selectedId, key: "spaces.plateInvalid" });
+      return;
+    }
+    if (isVip && !isVipPlate(plate)) {
+      setError({ id: selectedId, key: "spaces.vipDenied" });
+      return;
+    }
+    onBook({
+      spaceId: selectedId,
+      from: start,
+      to: end,
+      fee,
+      plate: normalizePlate(plate),
+      vip: isVip,
+    });
+  }
 
   return (
     <Card title={t("spaces.bookTitle")} className={className}>
@@ -49,6 +82,12 @@ export default function BookingPanel({ selectedId, onBook, className = "" }) {
             </span>
             <span className="text-xl font-bold">{selectedId}</span>
           </div>
+          {isVip && (
+            <p className="flex items-center gap-2 rounded-[10px] bg-vip-bg p-3 text-xs font-semibold text-vip-fg">
+              <LuCrown className="size-4 shrink-0" />
+              {t("spaces.vipNote")}
+            </p>
+          )}
 
           <div className="flex gap-3">
             <label className="flex flex-1 flex-col gap-1 text-xs font-semibold text-muted">
@@ -87,18 +126,38 @@ export default function BookingPanel({ selectedId, onBook, className = "" }) {
             </label>
           </div>
 
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+            {t("payment.plate")}
+            <input
+              value={plate}
+              onChange={(e) => {
+                setPlate(formatPlate(e.target.value));
+                setError(null);
+              }}
+              placeholder="AA-123-BB"
+              maxLength={9}
+              autoComplete="off"
+              className={`h-11 w-full rounded-[10px] border bg-page px-2.5 text-sm text-fg uppercase transition-colors hover:border-brand ${
+                errorKey ? "border-red-500" : "border-line"
+              }`}
+            />
+            {errorKey && (
+              <span className="font-medium text-red-500">{t(errorKey)}</span>
+            )}
+          </label>
+
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-semibold text-muted">
               {t("spaces.fee")}
             </span>
-            <span className="text-[22px] font-bold">{formatPrice(fee)}</span>
+            <span className="text-[22px] font-bold">
+              {isVip ? t("spaces.vipFree") : formatPrice(fee)}
+            </span>
           </div>
 
           <button
-            onClick={() =>
-              onBook({ spaceId: selectedId, from: start, to: end, fee })
-            }
-            disabled={fee === 0}
+            onClick={handleClick}
+            disabled={plate.trim() === "" || (!isVip && fee === 0)}
             className="min-h-12 rounded-[10px] bg-brand text-[15px] font-bold text-on-brand
            transition duration-200 ease-out
            enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg enabled:hover:shadow-brand/30
@@ -106,7 +165,7 @@ export default function BookingPanel({ selectedId, onBook, className = "" }) {
            disabled:cursor-not-allowed disabled:opacity-50
            motion-reduce:transition-none"
           >
-            {t("spaces.book")}
+            {isVip ? t("spaces.vipBook") : t("spaces.book")}
           </button>
 
           <p className="text-xs text-muted">{t("spaces.simNote")}</p>

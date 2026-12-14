@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import Pill from "../ui/Pill";
 import { formatPrice } from "../../lib/tariff";
+import SimBadge from "../ui/SimBadge";
 
 const NOTE_VARIANT = {
   early: "info",
@@ -47,7 +48,12 @@ export default function TrafficTable({ rows }) {
               className="border-t border-line"
             >
               <td className={td}>{row.time}</td>
-              <td className={`${td} font-bold tracking-wide`}>{row.plate}</td>
+              <td className={`${td} font-bold tracking-wide`}>
+                <span className="inline-flex items-center gap-2">
+                  {row.plate}
+                  {row.demo && <SimBadge label={t("sim.demo")} />}
+                </span>
+              </td>
               <td className={td}>{row.spaceId ?? "—"}</td>
               <td className={td}>{t(`log.${row.event}`)}</td>
               <td className={td}>

@@ -7,6 +7,7 @@ import AiSuggestionCard from "../components/dashboard/AiSuggestionCard";
 import TrafficLogCard from "../components/dashboard/TrafficLogCard";
 import { useParking } from "../context/ParkingContext";
 import MyBookingsCard from "../components/dashboard/MyBookingsCard";
+import VipPlatesCard from "../components/dashboard/VipPlatesCard";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -23,6 +24,7 @@ export default function Dashboard() {
         <OccupancyCard spaces={spaces} />
         <TariffsCard />
         <MyBookingsCard />
+        <VipPlatesCard />
         <AiSuggestionCard />
       </div>
       <TrafficLogCard />

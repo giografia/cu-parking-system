@@ -15,10 +15,10 @@ export default function Spaces() {
 
   const lotSpaces = spaces.filter((s) => s.lotId === lotId);
 
-  const selected =
-    lotSpaces.find((s) => s.id === selectedId)?.status === "free"
-      ? selectedId
-      : null;
+  const selectedSpace = lotSpaces.find((s) => s.id === selectedId);
+  const canBook = ["free", "vip"].includes(selectedSpace?.status);
+  const selected = canBook ? selectedId : null;
+  const isVip = canBook && selectedSpace.status === "vip";
 
   function handleLotChange(id) {
     setLotId(id);
@@ -30,6 +30,11 @@ export default function Spaces() {
   }
 
   function handleBook(booking) {
+    if (booking.vip) {
+      bookSpace(booking); //VIP: free, no payment
+      setSelectedId(null);
+      return;
+    }
     setPending(booking); //opens the popup
   }
 
@@ -53,6 +58,7 @@ export default function Spaces() {
         />
         <BookingPanel
           selectedId={selected}
+          isVip={isVip}
           onBook={handleBook}
           className="min-w-0 flex-[1_1_300px]"
         />
