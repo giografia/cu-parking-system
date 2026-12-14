@@ -6,6 +6,7 @@ import { LOTS } from "../../data/lots";
 import { calcFee, timeToMinutes } from "../../lib/tariff";
 import { arrivalNote, isOpenAt, nowTime } from "../../lib/traffic";
 import SimBadge from "../ui/SimBadge";
+import { formatPlate, isValidPlate } from "../../lib/plates";
 
 //Manually logging a vehicle in simulation, this will be done by a camera that monitors plate numbers on the gate in real life.
 const field =
@@ -35,8 +36,9 @@ export default function LogEventForm() {
     if (!isOpenAt(time)) return setError(t("traffic.errors.closed"));
 
     if (event === "entry") {
-      const cleanPlate = plate.trim().toUpperCase();
+      const cleanPlate = plate; //already formatted while typing
       if (!cleanPlate) return setError(t("traffic.errors.plate"));
+      if (!isValidPlate(cleanPlate)) return setError(t("spaces.plateInvalid"));
       if (parked[cleanPlate])
         return setError(t("traffic.errors.alreadyParked"));
       if (!spaceId) return setError(t("traffic.errors.space"));
@@ -107,7 +109,7 @@ export default function LogEventForm() {
               <label className={label}>{t("traffic.plate")}</label>
               <input
                 value={plate}
-                onChange={(e) => setPlate(e.target.value)}
+                onChange={(e) => setPlate(formatPlate(e.target.value))}
                 placeholder="TB-123-AB"
                 autoComplete="off"
                 className={`${field} uppercase tracking-wide`}
@@ -175,7 +177,7 @@ export default function LogEventForm() {
           />
         </div>
 
-        {error && <p className="text-sm font-bold text-red-500">{error}</p>}
+        {error && <p className="text-sm font-bold text-danger">{error}</p>}
 
         <button
           type="submit"

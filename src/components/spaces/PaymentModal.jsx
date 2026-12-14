@@ -11,7 +11,7 @@ function inputClass(status) {
     status === "valid"
       ? "border-free-fg"
       : status === "invalid"
-        ? "border-red-500"
+        ? "border-danger"
         : "border-line focus:border-brand";
   return `h-11 w-full rounded-[10px] border bg-page pl-3 pr-9 text-sm text-fg outline-none transition-colors ${border}`;
 }
@@ -27,11 +27,11 @@ function Field({ label, status, error, className = "", children }) {
           <LuCheck className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-free-fg" />
         )}
         {status === "invalid" && (
-          <LuX className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-red-500" />
+          <LuX className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-danger" />
         )}
       </span>
       {status === "invalid" && (
-        <span className="text-xs font-medium text-red-500">{error}</span>
+        <span className="text-xs font-medium text-danger">{error}</span>
       )}
     </label>
   );
@@ -97,6 +97,19 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
     setTouched((prev) => ({ ...prev, [field]: true }));
   }
 
+  //demo helper: fills a valid fake card so the defence goes faster
+  function fillTestCard() {
+    const nextYear = String((new Date().getFullYear() + 1) % 100).padStart(
+      2,
+      "0",
+    );
+    setName("Test User");
+    setCard("4242 4242 4242 4242");
+    setExpiry(`12/${nextYear}`);
+    setCvc("123");
+    setTouched({ name: true }); //so the name field shows its green check too
+  }
+
   function statusOf(field) {
     if (!touched[field] && !complete[field]) return "idle";
     return errors[field] ? "invalid" : "valid";
@@ -158,6 +171,14 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
             <p className="rounded-[10px] bg-book-bg px-3 py-2 text-xs font-semibold text-book-fg">
               {t("payment.simNote")}
             </p>
+
+            <button
+              type="button"
+              onClick={fillTestCard}
+              className="self-start text-xs font-bold text-brand transition-opacity hover:opacity-75"
+            >
+              {t("payment.fillTest")}
+            </button>
 
             {/*booking summary */}
             <div className="flex items-center justify-between rounded-[10px] bg-soft p-3 text-sm">

@@ -83,7 +83,8 @@
     "vipNote": "VIP space: only plates on the VIP list can book it.",
     "vipFree": "Free (VIP)",
     "vipBook": "Book VIP space",
-    "vipDenied": "This plate isn't on the VIP list, so you can't book this space."
+    "vipDenied": "This plate isn't on the VIP list, so you can't book this space.",
+    "plateInvalid": "Enter a plate like AA-123-BB."
   },
   "log": {
     "title": "Recent entries and exits",

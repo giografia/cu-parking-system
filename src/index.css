@@ -31,6 +31,7 @@
   --c-aisle-mark: #f5f7fc;
   --c-car: #f1f4fa;
   --c-car-glass: #6b7a99;
+  --c-danger: #dc2626;
 }
 
 /*dark mode colors*/
@@ -65,6 +66,7 @@
   --c-aisle-mark: #2e3a63;
   --c-car: #3a4770;
   --c-car-glass: #0f1730;
+  --c-danger: #f87171;
 }
 
 @theme {
@@ -115,6 +117,7 @@
   --color-aisle-mark: var(--c-aisle-mark);
   --color-car: var(--c-car);
   --color-car-glass: var(--c-car-glass);
+  --color-danger: var(--c-danger);
 }
 
 @layer base {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "../ui/Card";
-import { LuChevronDown, LuCrown } from "react-icons/lu";
+import { LuCheck, LuChevronDown, LuCrown, LuX } from "react-icons/lu";
 import {
   calcFee,
   formatPrice,
@@ -19,6 +19,13 @@ import {
 const inputClass =
   "h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-line bg-page pl-2.5 pr-8 text-sm text-fg transition-colors hover:border-brand";
 
+//border color depends on the plate's status (same idea as PaymentModal)
+const PLATE_BORDER = {
+  idle: "border-line hover:border-brand focus:border-brand",
+  valid: "border-free-fg",
+  invalid: "border-danger",
+};
+
 export default function BookingPanel({
   selectedId,
   isVip,
@@ -30,7 +37,7 @@ export default function BookingPanel({
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
   const [plate, setPlate] = useState("");
-  const [error, setError] = useState(null); //{ id: spaceId, key: i18n key }
+  const [touched, setTouched] = useState(false); //left the field or pressed Book
 
   //the current half-hour still counts (at 17:41 you can pick 17:30)
   const nowMin = timeToMinutes(now);
@@ -47,17 +54,25 @@ export default function BookingPanel({
 
   const isClosed = fromOptions.length === 0; //after 22:30, nothing left today
   const fee = isClosed || isVip ? 0 : calcFee(start, end);
-  const errorKey = error?.id === selectedId ? error.key : null; //error only for the space it happened on
+
+  //which error the plate has right now (null = OK)
+  const plateError = !isValidPlate(plate)
+    ? "spaces.plateInvalid"
+    : isVip && !isVipPlate(plate)
+      ? "spaces.vipDenied"
+      : null;
+
+  //show the result once the plate is fully typed (9 chars) or the field was left
+  const plateStatus =
+    plate === "" || (!touched && plate.length < 9)
+      ? "idle"
+      : plateError
+        ? "invalid"
+        : "valid";
 
   function handleClick() {
-    if (!isValidPlate(plate)) {
-      setError({ id: selectedId, key: "spaces.plateInvalid" });
-      return;
-    }
-    if (isVip && !isVipPlate(plate)) {
-      setError({ id: selectedId, key: "spaces.vipDenied" });
-      return;
-    }
+    setTouched(true); //shows the error if there is one
+    if (plateError) return;
     onBook({
       spaceId: selectedId,
       from: start,
@@ -128,21 +143,26 @@ export default function BookingPanel({
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
             {t("payment.plate")}
-            <input
-              value={plate}
-              onChange={(e) => {
-                setPlate(formatPlate(e.target.value));
-                setError(null);
-              }}
-              placeholder="AA-123-BB"
-              maxLength={9}
-              autoComplete="off"
-              className={`h-11 w-full rounded-[10px] border bg-page px-2.5 text-sm text-fg uppercase transition-colors hover:border-brand ${
-                errorKey ? "border-red-500" : "border-line"
-              }`}
-            />
-            {errorKey && (
-              <span className="font-medium text-red-500">{t(errorKey)}</span>
+            <span className="relative">
+              <input
+                value={plate}
+                onChange={(e) => setPlate(formatPlate(e.target.value))}
+                onBlur={() => setTouched(true)}
+                aria-invalid={plateStatus === "invalid"}
+                placeholder="AA-123-BB"
+                maxLength={9}
+                autoComplete="off"
+                className={`h-11 w-full rounded-[10px] border bg-page pl-2.5 pr-9 text-sm font-bold tracking-wide text-fg uppercase outline-none transition-colors ${PLATE_BORDER[plateStatus]}`}
+              />
+              {plateStatus === "valid" && (
+                <LuCheck className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-free-fg" />
+              )}
+              {plateStatus === "invalid" && (
+                <LuX className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-danger" />
+              )}
+            </span>
+            {plateStatus === "invalid" && (
+              <span className="font-medium text-danger">{t(plateError)}</span>
             )}
           </label>
 
@@ -157,7 +177,7 @@ export default function BookingPanel({
 
           <button
             onClick={handleClick}
-            disabled={plate.trim() === "" || (!isVip && fee === 0)}
+            disabled={plate === "" || (!isVip && fee === 0)}
             className="min-h-12 rounded-[10px] bg-brand text-[15px] font-bold text-on-brand
            transition duration-200 ease-out
            enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg enabled:hover:shadow-brand/30

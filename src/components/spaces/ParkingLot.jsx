@@ -28,7 +28,7 @@ function bayClass(space, isSelected) {
     return "fill-free-fg/10 transition-colors duration-150 group-hover:fill-free-fg/25 group-focus-visible:fill-free-fg/25";
   }
   if (space.status === "vip") {
-    return "fill-vip-bg transition-colors duration-150 group-hover:fill-vip-fg/35 group-focus-visible:fill-vip-fg/35";
+    return "fill-vip-bg transition-colors duration-150 group-hover:fill-vip-fg/20 group-focus-visible:fill-vip-fg/35";
   }
   return BAY_FILL[space.status];
 }
