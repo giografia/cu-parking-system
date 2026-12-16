@@ -9,6 +9,7 @@ const NOTE_VARIANT = {
   late: "booked",
   paid: "neutral",
   walkIn: "neutral",
+  denied: "occupied",
 };
 
 function noteText(note, t) {

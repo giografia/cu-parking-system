@@ -3,6 +3,7 @@ import Card from "../ui/Card";
 import Pill from "../ui/Pill";
 import ParkingLot from "./ParkingLot";
 import SimBadge from "../ui/SimBadge";
+import { LuNavigation } from "react-icons/lu";
 
 const ORDER = ["free", "occupied", "booked", "mine", "vip"];
 
@@ -13,6 +14,7 @@ export default function LotMap({
   spaces,
   selectedId,
   onPick,
+  onNearest,
   className = "",
 }) {
   const { t } = useTranslation();
@@ -24,25 +26,37 @@ export default function LotMap({
 
   return (
     <Card className={className}>
-      <div className="flex flex-wrap gap-2" role="tablist">
-        {lots.map((l) => {
-          const active = l.id === lotId;
-          return (
-            <button
-              key={l.id}
-              role="tab"
-              aria-selected={active}
-              onClick={() => onLotChange(l.id)}
-              className={`h-9 rounded-[10px] border px-3.5 text-sm font-semibold transition-colors ${
-                active
-                  ? "border-brand bg-brand text-on-brand"
-                  : "border-line bg-surface text-fg hover:bg-soft"
-              }`}
-            >
-              {t("spaces.lot", { id: l.id })}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2" role="tablist">
+          {lots.map((l) => {
+            const active = l.id === lotId;
+            return (
+              <button
+                key={l.id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => onLotChange(l.id)}
+                className={`h-9 rounded-[10px] border px-3.5 text-sm font-semibold transition-colors ${
+                  active
+                    ? "border-brand bg-brand text-on-brand"
+                    : "border-line bg-surface text-fg hover:bg-soft"
+                }`}
+              >
+                {t("spaces.lot", { id: l.id })}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={onNearest}
+          disabled={count("free") === 0}
+          className="flex h-9 items-center gap-2 rounded-[10px] border border-line bg-surface px-3.5 text-sm font-semibold text-fg transition-colors hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <LuNavigation className="text-accent" />
+          {t("spaces.nearest")}
+        </button>
       </div>
 
       <div className="flex flex-wrap gap-2">

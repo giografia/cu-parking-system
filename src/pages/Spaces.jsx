@@ -6,6 +6,7 @@ import BookingPanel from "../components/spaces/BookingPanel";
 import { useParking } from "../context/ParkingContext";
 import { LOTS } from "../data/lots";
 import PaymentModal from "../components/spaces/PaymentModal";
+import { nearestFreeSpace } from "../lib/lotGraph";
 
 export default function Spaces() {
   const { t } = useTranslation();
@@ -27,6 +28,12 @@ export default function Spaces() {
 
   function handlePick(id) {
     setSelectedId((prev) => (prev === id ? null : id)); //click again to unselect
+  }
+
+  function handleNearest() {
+    const lot = LOTS.find((l) => l.id === lotId);
+    const result = nearestFreeSpace(lot, lotSpaces);
+    if (result) setSelectedId(result.spaceId);
   }
 
   function handleBook(booking) {
@@ -54,6 +61,7 @@ export default function Spaces() {
           spaces={lotSpaces}
           selectedId={selected}
           onPick={handlePick}
+          onNearest={handleNearest}
           className="min-w-0 flex-[999_1_480px]"
         />
         <BookingPanel

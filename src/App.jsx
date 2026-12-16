@@ -1,7 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout.jsx";
-import PlaceholderPage from "./pages/PlaceholderPage.jsx";
-
 import Dashboard from "./pages/Dashboard.jsx";
 import Spaces from "./pages/Spaces.jsx";
 import Traffic from "./pages/Traffic.jsx";
@@ -15,7 +13,7 @@ export default function App() {
         <Route path="spaces" element={<Spaces />} />
         <Route path="traffic" element={<Traffic />} />
         <Route path="tariffs" element={<Tariffs />} />
-        <Route path="ai" element={<PlaceholderPage titleKey="nav.ai" />} />
+        {/* <Route path="ai" element={<AiTools />} /> */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

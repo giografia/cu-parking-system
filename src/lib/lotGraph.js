@@ -46,7 +46,7 @@ export function buildLotGraph(lot, spaces) {
 const dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 //run A* from entrance to closest bay that passses isGoalSpace
-function findRoute(lot, spaces, isGoalSpace) {
+function findRoute(lot, spaces, isGoalSpace, useHeuristic = true) {
   const { nodes, edges, entrance } = buildLotGraph(lot, spaces);
   const goals = [...nodes.values()].filter(
     (n) => n.spaceId && isGoalSpace(n.spaceId),
@@ -65,8 +65,9 @@ function findRoute(lot, spaces, isGoalSpace) {
         .map((id) => nodes.get(id))
         .filter((m) => !m.spaceId || isGoal(m)) //only enter goal bays
         .map((m) => ({ node: m, cost: dist(n, m) })),
-    //distance to nearest goal
-    heuristic: (n) => Math.min(...goals.map((g) => dist(n, g))),
+    //distance to the nearest goal; 0 = no heuristic (plain Dijkstra)
+    heuristic: (n) =>
+      useHeuristic ? Math.min(...goals.map((g) => dist(n, g))) : 0,
     key: (n) => n.id,
   });
   if (!result.path) return null;
@@ -76,10 +77,15 @@ function findRoute(lot, spaces, isGoalSpace) {
 export function routeToSpace(lot, spaces, spaceId) {
   return findRoute(lot, spaces, (id) => id === spaceId);
 }
-//route to closest free space(A* chooses it)
-export function nearestFreeSpace(lot, spaces) {
+//route to the closest free space(A* decides which one)
+export function nearestFreeSpace(lot, spaces, useHeuristic = true) {
   const free = new Set(
     spaces.filter((s) => s.status === "free").map((s) => s.id),
   );
-  return findRoute(lot, spaces, (id) => free.has(id));
+  return findRoute(lot, spaces, (id) => free.has(id), useHeuristic);
+}
+
+//Number of nodes in a lot's graph
+export function graphSize(lot, spaces) {
+  return buildLotGraph(lot, spaces).nodes.size;
 }

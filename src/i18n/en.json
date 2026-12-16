@@ -84,7 +84,8 @@
     "vipFree": "Free (VIP)",
     "vipBook": "Book VIP space",
     "vipDenied": "This plate isn't on the VIP list, so you can't book this space.",
-    "plateInvalid": "Enter a plate like AA-123-BB."
+    "plateInvalid": "Enter a plate like AA-123-BB.",
+    "nearest": "Nearest free space"
   },
   "log": {
     "title": "Recent entries and exits",
@@ -99,7 +100,8 @@
     "late": "Late {{minutes}} min",
     "paid": "Paid {{amount}}",
     "space": "Space",
-    "walkIn": "No booking"
+    "walkIn": "No booking",
+    "denied": "Denied"
   },
   "payment": {
     "title": "Payment",
@@ -130,7 +132,6 @@
     "formTitle": "Log a vehicle",
     "plate": "License plate",
     "space": "Space",
-    "selectSpace": "Choose a space",
     "car": "Parked car",
     "selectCar": "Choose a car",
     "noCars": "No cars are parked right now",
@@ -148,10 +149,20 @@
       "car": "Choose a car",
       "closed": "Parking is open 08:00–23:00",
       "alreadyParked": "This car is already parked",
-      "beforeEntry": "Exit must be after entry ({{time}})"
+      "beforeEntry": "Exit must be after entry ({{time}})",
+      "noSpace": "No space fits this car right now."
     },
     "clearPlate": "Clear plate filter",
-    "simNote": "Stands in for the gate camera, which would read plates automatically."
+    "simNote": "Stands in for the gate camera, which would read plates automatically.",
+    "decision": {
+      "allow": "Gate: allowed (booking)",
+      "walkIn": "Gate: allowed (walk-in)",
+      "deny": "Gate: denied"
+    },
+    "suggest": "Suggest best space",
+    "suggested": "Best space: {{id}} (out of {{count}} possible)",
+    "goTo": "Go to {{id}}",
+    "selectSpace": "Auto (best space)"
   },
   "tariffsPage": {
     "title": "Tariffs",
@@ -185,5 +196,11 @@
     "badge": "Simulated",
     "demo": "Demo",
     "mapHint": "Starting space statuses are sample data"
+  },
+  "rules": {
+    "vipOnly": "You don't have access to VIP space",
+    "bookedByOther": "This space is booked for another car.",
+    "booked": "This plate has a booking for this space.",
+    "walkIn": "No booking, but the space is free, so the car can park."
   }
 }

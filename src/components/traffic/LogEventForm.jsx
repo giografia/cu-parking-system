@@ -7,7 +7,8 @@ import { calcFee, timeToMinutes } from "../../lib/tariff";
 import { arrivalNote, isOpenAt, nowTime } from "../../lib/traffic";
 import SimBadge from "../ui/SimBadge";
 import { formatPlate, isValidPlate } from "../../lib/plates";
-
+import { decide, gateFacts } from "../../lib/rules";
+import { suggestSpace } from "../../lib/optimize";
 //Manually logging a vehicle in simulation, this will be done by a camera that monitors plate numbers on the gate in real life.
 const field =
   "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-fg outline-none transition focus:border-brand";
@@ -23,12 +24,14 @@ export default function LogEventForm() {
   const [carPlate, setCarPlate] = useState("");
   const [time, setTime] = useState(nowTime);
   const [error, setError] = useState("");
+  const [decision, setDecision] = useState(null);
 
   const parkedPlates = Object.keys(parked);
 
   function switchEvent(next) {
     setEvent(next);
     setError("");
+    setDecision(null);
   }
 
   function handleSubmit(e) {
@@ -41,14 +44,46 @@ export default function LogEventForm() {
       if (!isValidPlate(cleanPlate)) return setError(t("spaces.plateInvalid"));
       if (parked[cleanPlate])
         return setError(t("traffic.errors.alreadyParked"));
-      if (!spaceId) return setError(t("traffic.errors.space"));
+
+      //a car with a booking goes to its booked space;
+      //otherwise Optimization picks the best one (like a real gate)
+      let chosen = spaceId;
+      if (!chosen) {
+        const myBooking = bookings.find(
+          (b) =>
+            b.plate === cleanPlate && timeToMinutes(b.to) > timeToMinutes(time),
+        );
+        if (myBooking) {
+          chosen = myBooking.spaceId;
+        } else {
+          const best = suggestSpace({
+            plate: cleanPlate,
+            time,
+            spaces,
+            bookings,
+          });
+          if (!best) return setError(t("traffic.errors.noSpace"));
+          chosen = best.space.id;
+        }
+      }
+
+      //Knowledge: the KB decides allow / walk-in / deny
+      const result = decide(
+        gateFacts({ plate: cleanPlate, spaceId: chosen, time, bookings }),
+      );
+      setDecision({ ...result, plate: cleanPlate, space: chosen });
 
       addLogEntry({
         plate: cleanPlate,
-        spaceId,
+        spaceId: chosen,
         event: "entry",
         time,
-        note: arrivalNote(bookings, spaceId, time, cleanPlate),
+        note:
+          result.verdict === "deny"
+            ? { type: "denied", rule: result.rule }
+            : result.verdict === "walkIn"
+              ? { type: "walkIn" }
+              : arrivalNote(bookings, chosen, time, cleanPlate),
       });
       setPlate("");
       setSpaceId("");
@@ -176,6 +211,27 @@ export default function LogEventForm() {
             className={field}
           />
         </div>
+
+        {decision && (
+          <div
+            className={`rounded-xl p-3 text-xs ${
+              decision.verdict === "deny"
+                ? "bg-danger/10 text-danger"
+                : "bg-free-bg text-free-fg"
+            }`}
+          >
+            <p className="font-bold">
+              {decision.plate} · {t(`traffic.decision.${decision.verdict}`)}
+              {decision.verdict !== "deny" &&
+                ` · ${t("traffic.goTo", { id: decision.space })}`}
+            </p>
+            {decision.fired.map((r) => (
+              <p key={r.id} className="mt-1">
+                {t(`rules.${r.id}`)}
+              </p>
+            ))}
+          </div>
+        )}
 
         {error && <p className="text-sm font-bold text-danger">{error}</p>}
 

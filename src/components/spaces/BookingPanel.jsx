@@ -15,6 +15,7 @@ import {
   isVipPlate,
   normalizePlate,
 } from "../../lib/plates";
+import { decide } from "../../lib/rules";
 
 const inputClass =
   "h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-line bg-page pl-2.5 pr-8 text-sm text-fg transition-colors hover:border-brand";
@@ -55,13 +56,14 @@ export default function BookingPanel({
   const isClosed = fromOptions.length === 0; //after 22:30, nothing left today
   const fee = isClosed || isVip ? 0 : calcFee(start, end);
 
+  const gate = decide({ vipSpace: isVip, vipPlate: isVipPlate(plate) });
+
   //which error the plate has right now (null = OK)
   const plateError = !isValidPlate(plate)
     ? "spaces.plateInvalid"
-    : isVip && !isVipPlate(plate)
+    : gate.verdict === "deny"
       ? "spaces.vipDenied"
       : null;
-
   //show the result once the plate is fully typed (9 chars) or the field was left
   const plateStatus =
     plate === "" || (!touched && plate.length < 9)
