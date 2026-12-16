@@ -1,12 +1,7 @@
 import Car from "./Car";
-
-//sizes in SVG
-const W = 54; //bay width
-const H = 88; //bay depth
-const AISLE = 70; //driving aisle height
-const CURB = 26; //strip between two aisles
-const PAD = 30; //edge of the asphalt
-const ENTRY = 44; //space on the left for the entrance arrow
+import { W, H, AISLE, CURB, PAD, lotLayout } from "../../lib/lotLayout";
+import { useMemo } from "react";
+import { routeToSpace } from "../../lib/lotGraph";
 
 const BAY_FILL = {
   free: "fill-free-bg",
@@ -33,34 +28,34 @@ function bayClass(space, isSelected) {
   return BAY_FILL[space.status];
 }
 
-export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
-  const x0 = PAD + ENTRY;
-  const width = x0 + Math.max(...lot.pairs.flat()) * W + PAD;
+function routeLine(path) {
+  const pts = path.map((n) => [n.x, n.y]);
+  const [lx, ly] = pts.at(-1); //bay center
+  const [, py] = pts.at(-2); //aisle point in front of it
+  pts[pts.length - 1] = [lx, ly + Math.sign(py - ly) * (H / 2)]; //bay's open edge
 
-  //Work out where each aisle and row goes, top to bottom
-  const aisles = [];
-  let y = PAD;
-  let next = 0;
-
-  for (const pair of lot.pairs) {
-    const top = y;
-    const aisleY = top + H;
-    const rows = [];
-
-    pair.forEach((count, r) => {
-      rows.push({
-        y: r === 0 ? top : aisleY + AISLE,
-        opensDown: r === 0, //top row opens down into the aisle
-        spaces: spaces.slice(next, next + count),
-      });
-      next += count;
-    });
-
-    aisles.push({ top, aisleY, rows });
-    y = aisleY + AISLE + (pair.length === 2 ? H : 0) + CURB;
+  //every segment is straight across or straight down
+  let length = 0;
+  for (let i = 1; i < pts.length; i++) {
+    length +=
+      Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
   }
 
-  const height = y - CURB + PAD;
+  return {
+    points: pts.map((p) => p.join(",")).join(" "),
+    length,
+    start: pts[0],
+    end: pts.at(-1),
+  };
+}
+
+export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
+  const { x0, width, height, aisles } = lotLayout(lot, spaces);
+  const route = useMemo(
+    () => (selectedId ? routeToSpace(lot, spaces, selectedId) : null),
+    [lot, spaces, selectedId],
+  );
+  const line = route ? routeLine(route.path) : null;
 
   function handleKey(e, space) {
     if (e.key === "Enter" || e.key === " ") {
@@ -109,6 +104,20 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
               strokeLinecap="round"
               strokeLinejoin="round"
             />
+
+            {a === 0 && (
+              <text
+                x={PAD + 13}
+                y={aisle.aisleY + AISLE / 2 - 16}
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight="800"
+                letterSpacing="1"
+                className="fill-lot-line"
+              >
+                IN
+              </text>
+            )}
 
             {aisle.rows.map((row, r) => (
               <g key={r}>
@@ -290,6 +299,64 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
             ))}
           </g>
         ))}
+        {line && (
+          <g key={selectedId} className="pointer-events-none">
+            {/*soft glow under the line */}
+            <polyline
+              points={line.points}
+              strokeDasharray={line.length}
+              style={{
+                "--route-len": line.length,
+                animation: "draw-route 0.7s ease-out both",
+              }}
+              className="fill-none stroke-accent/25"
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/*the route itself */}
+            <polyline
+              points={line.points}
+              strokeDasharray={line.length}
+              style={{
+                "--route-len": line.length,
+                animation: "draw-route 0.7s ease-out both",
+              }}
+              className="fill-none stroke-accent"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/*start point */}
+            <circle
+              cx={line.start[0]}
+              cy={line.start[1]}
+              r="7"
+              className="fill-accent/25"
+            />
+            <circle
+              cx={line.start[0]}
+              cy={line.start[1]}
+              r="3.5"
+              className="fill-accent"
+            />
+            {/*end point, shown once the line arrives */}
+            <g style={{ animation: "route-pop 0.25s 0.65s ease-out both" }}>
+              <circle
+                cx={line.end[0]}
+                cy={line.end[1]}
+                r="7"
+                className="fill-accent/25"
+              />
+              <circle
+                cx={line.end[0]}
+                cy={line.end[1]}
+                r="3.5"
+                className="fill-accent"
+              />
+            </g>
+          </g>
+        )}
       </svg>
     </div>
   );
