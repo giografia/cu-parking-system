@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { LuLanguages, LuMoon, LuSun } from "react-icons/lu";
 import SearchBox from "./SearchBox.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
+import UserButton from "../auth/UserButton.jsx";
 
 const controlClass =
   "flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-fg transition duration-150 hover:border-brand hover:bg-fg/5 active:scale-95";
@@ -46,6 +47,7 @@ export default function PageHeader({ title, subtitle }) {
             <LuMoon aria-hidden="true" size={20} />
           )}
         </button>
+        <UserButton />
       </div>
     </header>
   );

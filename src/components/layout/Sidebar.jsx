@@ -5,6 +5,7 @@ import { NAV_ITEMS } from "./navItems.js";
 import Logo from "./Logo.jsx";
 import { useParking } from "../../context/ParkingContext.jsx";
 import { useLocation } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function Sidebar({ open, onClose }) {
   const { t } = useTranslation();
@@ -12,6 +13,8 @@ export default function Sidebar({ open, onClose }) {
   const lotCount = spaces.filter((s) => s.lotId === lotId).length;
   const { pathname } = useLocation();
   const onSpaces = pathname === "/spaces";
+  const { isAdmin } = useAuth();
+  const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
   return (
     <aside
@@ -33,7 +36,7 @@ export default function Sidebar({ open, onClose }) {
       </div>
 
       <nav aria-label={t("nav.main")} className="flex flex-col gap-1">
-        {NAV_ITEMS.map(({ to, key, icon: Icon, end }) => (
+        {items.map(({ to, key, icon: Icon, end }) => (
           <NavLink
             key={key}
             to={to}

@@ -4,6 +4,7 @@ import { LOTS } from "../data/lots";
 import { TRAFFIC_LOG } from "../data/trafficLog";
 import { replayLog, nowTime } from "../lib/traffic";
 import { timeToMinutes } from "../lib/tariff";
+import { useAuth } from "./AuthContext";
 
 const ParkingContext = createContext(null);
 
@@ -27,6 +28,9 @@ function isActive(booking, now) {
 }
 
 export function ParkingProvider({ children }) {
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+
   const [bookings, setBookings] = useState(() => load(BOOKINGS_KEY, []));
   const [log, setLog] = useState(() => load(TRAFFIC_KEY, TRAFFIC_LOG));
   const [lotId, setLotId] = useState(LOTS[0].id);
@@ -42,17 +46,31 @@ export function ParkingProvider({ children }) {
     localStorage.setItem(TRAFFIC_KEY, JSON.stringify(log));
   }, [log]);
 
-  //tick every 30 s so bookings expire on their own
+  //tick every 30s so bookings expire on their own
   useEffect(() => {
     const id = setInterval(() => setNow(nowTime()), 30_000);
     return () => clearInterval(id);
   }, []);
 
+  //BOOKINGS
+  //everyones active bookings (map + gate need all of them)
   const activeBookings = useMemo(
     () => bookings.filter((b) => isActive(b, now)),
     [bookings, now],
   );
 
+  //only the logged in users bookings (guest -> none)
+  const myBookings = useMemo(
+    () => (userId ? bookings.filter((b) => b.userId === userId) : []),
+    [bookings, userId],
+  );
+
+  const myActiveBookings = useMemo(
+    () => myBookings.filter((b) => isActive(b, now)),
+    [myBookings, now],
+  );
+
+  //TRAFFIC
   const { parked, lastEvent } = useMemo(() => replayLog(log), [log]);
 
   //newest first
@@ -61,18 +79,25 @@ export function ParkingProvider({ children }) {
     [log],
   );
 
-  //demo data -> our active bookings on top -> traffic log on top of that
+  // SPACES
+  //demo data -> active bookings on top -> traffic log on top of that
   const spaces = useMemo(() => {
-    const myIds = new Set(activeBookings.map((b) => b.spaceId));
+    const bookingBySpace = new Map(activeBookings.map((b) => [b.spaceId, b]));
     return SPACES.map((s) => {
       if (lastEvent[s.id] === "entry")
         return { ...s, status: "occupied", mine: false };
       if (lastEvent[s.id] === "exit")
         return { ...s, status: "free", mine: false };
-      if (myIds.has(s.id)) return { ...s, status: "booked", mine: true };
+      const booking = bookingBySpace.get(s.id);
+      if (booking)
+        return {
+          ...s,
+          status: "booked",
+          mine: userId !== null && booking.userId === userId,
+        };
       return s;
     });
-  }, [activeBookings, lastEvent]);
+  }, [activeBookings, lastEvent, userId]);
 
   function bookSpace({ spaceId, from, to, plate }) {
     setBookings((prev) => [
@@ -84,6 +109,7 @@ export function ParkingProvider({ children }) {
         to,
         plate,
         createdAt: Date.now(),
+        userId,
       },
     ]);
   }
@@ -92,22 +118,27 @@ export function ParkingProvider({ children }) {
     setLog((prev) => [{ id: crypto.randomUUID(), ...row }, ...prev]);
   }
 
-  //used by the search: open the space's lot, and select it if it's free
+  //used by the search: open the spaces lot, and select it if its free
   function focusSpace(space) {
     setLotId(space.lotId);
     setSelectedId(space.status === "free" ? space.id : null);
   }
 
   const value = {
+    //spaces & selection
     spaces,
     lotId,
     setLotId,
     selectedId,
     setSelectedId,
     focusSpace,
+    //bookings
     bookings,
     activeBookings,
+    myBookings,
+    myActiveBookings,
     bookSpace,
+    // traffic
     log: sortedLog,
     now,
     parked,

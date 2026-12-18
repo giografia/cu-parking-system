@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { LuMenu } from "react-icons/lu";
 import Sidebar from "./Sidebar.jsx";
 import Logo from "./Logo.jsx";
+import LoginModal from "../auth/LoginModal.jsx";
 
 export default function AppLayout() {
   const { t } = useTranslation();
@@ -53,6 +54,7 @@ export default function AppLayout() {
           <Outlet />
         </main>
       </div>
+      <LoginModal />
     </div>
   );
 }

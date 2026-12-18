@@ -48,7 +48,10 @@
     "myBookings": "My bookings",
     "noBookings": "You have no bookings yet.",
     "vipTitle": "VIP plates",
-    "vipHint": "These plates can book VIP spaces for free."
+    "vipHint": "These plates can book VIP spaces for free.",
+    "historyTitle": "My parking history",
+    "noHistory": "No entries or exits for your cars yet.",
+    "historyLogin": "Log in to see your parking history."
   },
   "tariffs": {
     "title": "Tariffs",
@@ -202,5 +205,36 @@
     "bookedByOther": "This space is booked for another car.",
     "booked": "This plate has a booking for this space.",
     "walkIn": "No booking, but the space is free, so the car can park."
+  },
+  "auth": {
+    "login": "Log in",
+    "register": "Register",
+    "loginTitle": "Welcome back",
+    "registerTitle": "Create an account",
+    "hint": "Use your university email (@cu.edu.ge).",
+    "email": "Email",
+    "password": "Password",
+    "submitLogin": "Log in",
+    "submitRegister": "Create account",
+    "guest": "Continue as guest",
+    "logout": "Log out",
+    "errors": {
+      "domain": "Only @cu.edu.ge emails are allowed.",
+      "short": "Password must be at least 6 characters.",
+      "invalid": "Wrong email or password.",
+      "exists": "This email is already registered.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "account": "Account",
+    "roleAdmin": "Admin",
+    "roleUser": "User",
+    "menu": {
+      "profile": "Profile",
+      "bookings": "My bookings",
+      "notifications": "Notifications",
+      "settings": "Settings",
+      "users": "Manage users",
+      "help": "Help & support"
+    }
   }
 }

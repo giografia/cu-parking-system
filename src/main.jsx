@@ -15,14 +15,17 @@ import "@fontsource/noto-sans-georgian/600.css";
 import "@fontsource/noto-sans-georgian/700.css";
 import "./index.css";
 import App from "./App.jsx";
+import { AuthProvider } from "./context/AuthContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
-        <ParkingProvider>
-          <App />
-        </ParkingProvider>
+        <AuthProvider>
+          <ParkingProvider>
+            <App />
+          </ParkingProvider>
+        </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,

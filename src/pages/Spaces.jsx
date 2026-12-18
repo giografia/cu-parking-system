@@ -7,6 +7,7 @@ import { useParking } from "../context/ParkingContext";
 import { LOTS } from "../data/lots";
 import PaymentModal from "../components/spaces/PaymentModal";
 import { nearestFreeSpace } from "../lib/lotGraph";
+import { useAuth } from "../context/AuthContext";
 
 export default function Spaces() {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ export default function Spaces() {
   const canBook = ["free", "vip"].includes(selectedSpace?.status);
   const selected = canBook ? selectedId : null;
   const isVip = canBook && selectedSpace.status === "vip";
+  const { user, openLogin } = useAuth();
 
   function handleLotChange(id) {
     setLotId(id);
@@ -34,6 +36,10 @@ export default function Spaces() {
     const lot = LOTS.find((l) => l.id === lotId);
     const result = nearestFreeSpace(lot, lotSpaces);
     if (result) setSelectedId(result.spaceId);
+  }
+  if (!user) {
+    openLogin();
+    return;
   }
 
   function handleBook(booking) {

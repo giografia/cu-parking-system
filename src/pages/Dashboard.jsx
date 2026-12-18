@@ -8,10 +8,13 @@ import TrafficLogCard from "../components/dashboard/TrafficLogCard";
 import { useParking } from "../context/ParkingContext";
 import MyBookingsCard from "../components/dashboard/MyBookingsCard";
 import VipPlatesCard from "../components/dashboard/VipPlatesCard";
+import MyHistoryCard from "../components/dashboard/MyHistoryCard";
+import { useAuth } from "../context/AuthContext";
 
 export default function Dashboard() {
   const { t } = useTranslation();
   const { spaces } = useParking();
+  const { isAdmin } = useAuth();
 
   return (
     <div className="flex flex-col gap-4">
@@ -24,10 +27,10 @@ export default function Dashboard() {
         <OccupancyCard spaces={spaces} />
         <TariffsCard />
         <MyBookingsCard />
-        <VipPlatesCard />
+        {isAdmin && <VipPlatesCard />}
         <AiSuggestionCard />
       </div>
-      <TrafficLogCard />
+      {isAdmin ? <TrafficLogCard /> : <MyHistoryCard />}
     </div>
   );
 }
