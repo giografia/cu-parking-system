@@ -88,7 +88,8 @@
     "vipBook": "Book VIP space",
     "vipDenied": "This plate isn't on the VIP list, so you can't book this space.",
     "plateInvalid": "Enter a plate like AA-123-BB.",
-    "nearest": "Nearest free space"
+    "nearest": "Nearest free space",
+    "plateOverlap": "This car already has a booking at that time."
   },
   "log": {
     "title": "Recent entries and exits",
@@ -255,6 +256,10 @@
     "vipFree": "VIP · free",
     "hours": "{{h}} h",
     "minutes": "{{m}} min",
-    "showOnMap": "Show on map"
+    "showOnMap": "Show on map",
+    "cancel": "Cancel booking",
+    "cancelConfirm": "Cancel this booking?",
+    "cancelYes": "Yes, cancel",
+    "cancelKeep": "Keep it"
   }
 }

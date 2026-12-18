@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -58,9 +58,17 @@ function Detail({ icon: Icon, label, children }) {
 export default function MyBookingsModal() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { myBookings, spaces, focusSpace, now, bookingsOpen, closeBookings } =
-    useParking();
+  const {
+    myBookings,
+    spaces,
+    focusSpace,
+    now,
+    bookingsOpen,
+    closeBookings,
+    cancelBooking,
+  } = useParking();
 
+  const [confirmId, setConfirmId] = useState(null); //booking waiting for "Yes, cancel"
   //close on Esc
   useEffect(() => {
     if (!bookingsOpen) return;
@@ -86,7 +94,7 @@ export default function MyBookingsModal() {
   return (
     <div
       onMouseDown={closeBookings}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     >
       <div
         role="dialog"
@@ -174,12 +182,46 @@ export default function MyBookingsModal() {
                     </div>
 
                     {status !== "ended" && (
-                      <button
-                        onClick={() => showOnMap(b)}
-                        className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-accent transition hover:opacity-80"
-                      >
-                        <LuNavigation size={15} /> {t("myBookings.showOnMap")}
-                      </button>
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <button
+                          onClick={() => showOnMap(b)}
+                          className="flex items-center gap-1.5 text-sm font-semibold text-accent transition hover:opacity-80"
+                        >
+                          <LuNavigation size={15} /> {t("myBookings.showOnMap")}
+                        </button>
+
+                        {/*only bookings that haven't started can be cancelled */}
+                        {status === "upcoming" &&
+                          (confirmId === b.id ? (
+                            <div className="flex items-center gap-2 text-sm">
+                              <span className="text-muted">
+                                {t("myBookings.cancelConfirm")}
+                              </span>
+                              <button
+                                onClick={() => setConfirmId(null)}
+                                className="rounded-lg px-2 py-1 font-semibold text-muted transition hover:bg-surface hover:text-fg"
+                              >
+                                {t("myBookings.cancelKeep")}
+                              </button>
+                              <button
+                                onClick={() => {
+                                  cancelBooking(b.id);
+                                  setConfirmId(null);
+                                }}
+                                className="rounded-lg bg-danger px-2 py-1 font-semibold text-white transition hover:opacity-90"
+                              >
+                                {t("myBookings.cancelYes")}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              onClick={() => setConfirmId(b.id)}
+                              className="flex items-center gap-1.5 text-sm font-semibold text-danger transition hover:opacity-80"
+                            >
+                              <LuX size={15} /> {t("myBookings.cancel")}
+                            </button>
+                          ))}
+                      </div>
                     )}
                   </li>
                 );

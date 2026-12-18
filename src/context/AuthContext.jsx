@@ -18,9 +18,10 @@ export function AuthProvider({ children }) {
     });
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) =>
-      setSession(newSession),
-    );
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+      if (newSession) setLoginOpen(false); //logged in -> login modal closes
+    });
     return () => subscription.unsubscribe();
   }, []);
 

@@ -34,7 +34,7 @@ export default function BookingPanel({
   className = "",
 }) {
   const { t } = useTranslation();
-  const { now } = useParking();
+  const { now, plateHasOverlap } = useParking();
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
   const [plate, setPlate] = useState("");
@@ -63,7 +63,9 @@ export default function BookingPanel({
     ? "spaces.plateInvalid"
     : gate.verdict === "deny"
       ? "spaces.vipDenied"
-      : null;
+      : plateHasOverlap(plate, start, end)
+        ? "spaces.plateOverlap"
+        : null;
   //show the result once the plate is fully typed (9 chars) or the field was left
   const plateStatus =
     plate === "" || (!touched && plate.length < 9)

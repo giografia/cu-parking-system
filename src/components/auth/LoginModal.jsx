@@ -48,7 +48,7 @@ export default function LoginModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
       <div className="fade-up w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-xl">
         <div className="mb-1 flex items-center justify-between">
           <h2 className="text-lg font-bold text-fg">
