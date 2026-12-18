@@ -236,5 +236,25 @@
       "users": "Manage users",
       "help": "Help & support"
     }
+  },
+  "myBookings": {
+    "title": "My bookings",
+    "subtitle": "Today · {{count}} booking(s)",
+    "empty": "You have no bookings today.",
+    "open": "Open my bookings",
+    "close": "Close",
+    "status": {
+      "upcoming": "Upcoming",
+      "active": "Active now",
+      "ended": "Ended"
+    },
+    "time": "Time",
+    "plate": "Plate",
+    "fee": "Fee",
+    "bookedAt": "Booked at",
+    "vipFree": "VIP · free",
+    "hours": "{{h}} h",
+    "minutes": "{{m}} min",
+    "showOnMap": "Show on map"
   }
 }

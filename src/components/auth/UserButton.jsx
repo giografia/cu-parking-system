@@ -12,6 +12,7 @@ import {
   LuCircleHelp,
 } from "react-icons/lu";
 import { useAuth } from "../../context/AuthContext";
+import { useParking } from "../../context/ParkingContext";
 
 // demo menu: items don't do anything yet
 const MENU = [
@@ -49,6 +50,7 @@ function Avatar({ email, className = "" }) {
 export default function UserButton() {
   const { t } = useTranslation();
   const { user, isAdmin, openLogin, signOut } = useAuth();
+  const { openBookings } = useParking();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -133,7 +135,10 @@ export default function UserButton() {
                 {group.map(({ key, icon: Icon }) => (
                   <button
                     key={key}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      setOpen(false);
+                      if (key === "bookings") openBookings(); //the other items are still demo
+                    }}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg transition hover:bg-surface"
                   >
                     <Icon size={17} className="text-muted" />

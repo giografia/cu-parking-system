@@ -5,6 +5,7 @@ import { LuMenu } from "react-icons/lu";
 import Sidebar from "./Sidebar.jsx";
 import Logo from "./Logo.jsx";
 import LoginModal from "../auth/LoginModal.jsx";
+import MyBookingsModal from "../dashboard/MyBookingsModal.jsx";
 
 export default function AppLayout() {
   const { t } = useTranslation();
@@ -55,6 +56,7 @@ export default function AppLayout() {
         </main>
       </div>
       <LoginModal />
+      <MyBookingsModal />
     </div>
   );
 }

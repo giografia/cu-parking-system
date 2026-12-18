@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { LuCar, LuMapPin, LuSearch } from "react-icons/lu";
 import { useParking } from "../../context/ParkingContext";
 import Pill from "../ui/Pill";
+import { useAuth } from "../../context/AuthContext";
 
 const MAX = 5; //max results per group
 
@@ -23,6 +24,7 @@ export default function SearchBox() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { spaces, activeBookings, log, parked, focusSpace } = useParking();
+  const { isAdmin } = useAuth();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0); //highlighted result
@@ -35,6 +37,8 @@ export default function SearchBox() {
       .filter((s) => norm(s.id).startsWith(q))
       .slice(0, MAX)
       .map((s) => ({ kind: "space", key: `s-${s.id}`, space: s }));
+
+    if (!isAdmin) return spaceHits; //space only search for non-admins
 
     const plates = new Set([
       ...Object.keys(parked),
@@ -52,7 +56,7 @@ export default function SearchBox() {
       }));
 
     return [...spaceHits, ...plateHits];
-  }, [query, spaces, activeBookings, log, parked]);
+  }, [query, spaces, activeBookings, log, parked, isAdmin]);
 
   function choose(item) {
     if (item.kind === "space") {

@@ -36,6 +36,9 @@ export function ParkingProvider({ children }) {
   const [lotId, setLotId] = useState(LOTS[0].id);
   const [selectedId, setSelectedId] = useState(null);
   const [now, setNow] = useState(nowTime); //"HH:MM"
+  const [bookingsOpen, setBookingsOpen] = useState(false);
+  const openBookings = () => setBookingsOpen(true);
+  const closeBookings = () => setBookingsOpen(false);
 
   //save to localStorage whenever data changes
   useEffect(() => {
@@ -138,6 +141,9 @@ export function ParkingProvider({ children }) {
     myBookings,
     myActiveBookings,
     bookSpace,
+    bookingsOpen,
+    openBookings,
+    closeBookings,
     // traffic
     log: sortedLog,
     now,
