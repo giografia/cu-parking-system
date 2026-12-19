@@ -97,74 +97,80 @@ export default function UserButton() {
         <Avatar email={user.email} className="size-11 rounded-xl text-sm" />
       </button>
 
-      {open && (
-        <div className="fade-up absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
-          {/*inner card */}
-          <div className="overflow-hidden rounded-xl border border-line bg-soft shadow-sm">
-            {/*header */}
-            <div className="flex items-center gap-3 p-3">
-              <div className="relative">
-                <Avatar
-                  email={user.email}
-                  className="size-10 rounded-lg text-sm"
-                />
-                <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-free-fg ring-2 ring-soft" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-fg">
-                  {user.email.split("@")[0]}
-                </p>
-                <p className="truncate text-xs text-muted">{user.email}</p>
-              </div>
-
-              {isAdmin ? (
-                <span className="flex items-center gap-1 rounded-md bg-brand px-2 py-1 text-xs font-semibold text-on-brand">
-                  <LuShieldCheck size={13} /> {t("auth.roleAdmin")}
-                </span>
-              ) : (
-                <span className="rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-muted">
-                  {t("auth.roleUser")}
-                </span>
-              )}
+      {/* always rendered so it can animate open AND closed */}
+      <div
+        inert={!open}
+        className={`absolute right-0 top-full z-40 mt-2 w-72 origin-top-right rounded-2xl border border-line bg-surface p-1.5 shadow-xl transition duration-150 ease-out ${
+          open
+            ? "translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none -translate-y-1 scale-95 opacity-0"
+        }`}
+      >
+        {/*inner card */}
+        <div className="overflow-hidden rounded-xl border border-line bg-soft shadow-sm">
+          {/*header */}
+          <div className="flex items-center gap-3 p-3">
+            <div className="relative">
+              <Avatar
+                email={user.email}
+                className="size-10 rounded-lg text-sm"
+              />
+              <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-free-fg ring-2 ring-soft" />
             </div>
 
-            {/*menu groups */}
-            {groups.map((group, i) => (
-              <div key={i} className="border-t border-line p-1.5">
-                {group.map(({ key, icon: Icon }) => (
-                  <button
-                    key={key}
-                    onClick={() => {
-                      setOpen(false);
-                      if (key === "bookings") openBookings(); //the other items are still demo
-                    }}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg transition hover:bg-surface"
-                  >
-                    <Icon size={17} className="text-muted" />
-                    {t(`auth.menu.${key}`)}
-                  </button>
-                ))}
-              </div>
-            ))}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-fg">
+                {user.email.split("@")[0]}
+              </p>
+              <p className="truncate text-xs text-muted">{user.email}</p>
+            </div>
+
+            {isAdmin ? (
+              <span className="flex items-center gap-1 rounded-md bg-brand px-2 py-1 text-xs font-semibold text-on-brand">
+                <LuShieldCheck size={13} /> {t("auth.roleAdmin")}
+              </span>
+            ) : (
+              <span className="rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-muted">
+                {t("auth.roleUser")}
+              </span>
+            )}
           </div>
 
-          {/*footer */}
-          <div className="flex items-center justify-between px-2 pb-0.5 pt-2">
-            <span className="text-xs text-muted">CU Parking v1.0</span>
-            <button
-              onClick={() => {
-                setOpen(false);
-                signOut();
-              }}
-              className="flex items-center gap-1.5 rounded-lg border border-line bg-soft px-3 py-1.5 text-sm font-medium text-fg transition hover:border-danger hover:text-danger"
-            >
-              <LuLogOut size={14} />
-              {t("auth.logout")}
-            </button>
-          </div>
+          {/*menu groups */}
+          {groups.map((group, i) => (
+            <div key={i} className="border-t border-line p-1.5">
+              {group.map(({ key, icon: Icon }) => (
+                <button
+                  key={key}
+                  onClick={() => {
+                    setOpen(false);
+                    if (key === "bookings") openBookings(); //the other items are still demo
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg transition hover:bg-surface"
+                >
+                  <Icon size={17} className="text-muted" />
+                  {t(`auth.menu.${key}`)}
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
-      )}
+
+        {/*footer */}
+        <div className="flex items-center justify-between px-2 pb-0.5 pt-2">
+          <span className="text-xs text-muted">CU Parking v1.0</span>
+          <button
+            onClick={() => {
+              setOpen(false);
+              signOut();
+            }}
+            className="flex items-center gap-1.5 rounded-lg border border-line bg-soft px-3 py-1.5 text-sm font-medium text-fg transition hover:border-danger hover:text-danger"
+          >
+            <LuLogOut size={14} />
+            {t("auth.logout")}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
