@@ -166,7 +166,17 @@
     "suggest": "Suggest best space",
     "suggested": "Best space: {{id}} (out of {{count}} possible)",
     "goTo": "Go to {{id}}",
-    "selectSpace": "Auto (best space)"
+    "selectSpace": "Auto (best space)",
+    "scan": {
+      "upload": "Upload gate camera photo",
+      "hint": "Drag a box around the licence plate",
+      "read": "Read plate",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "result": "Recognised:",
+      "incomplete": "Not all 7 characters found — check the plate",
+      "failed": "No characters found. Try a tighter box."
+    }
   },
   "tariffsPage": {
     "title": "Tariffs",
