@@ -105,7 +105,10 @@
     "paid": "Paid {{amount}}",
     "space": "Space",
     "walkIn": "No booking",
-    "denied": "Denied"
+    "denied": "Denied",
+    "released": "Released",
+    "releasedAuto": "Auto-released · {{risk}}% risk",
+    "releasedManual": "Probability of being late - {{risk}}%"
   },
   "payment": {
     "title": "Payment",
@@ -271,5 +274,17 @@
     "cancelConfirm": "Cancel this booking?",
     "cancelYes": "Yes, cancel",
     "cancelKeep": "Keep it"
+  },
+  "late": {
+    "title": "Late bookings",
+    "hint": "Booked drivers who haven't arrived yet",
+    "none": "No late bookings right now",
+    "rain": "Raining today",
+    "simRain": "Weather is simulated — the app has no real weather data",
+    "auto": "Auto-release",
+    "minutes": "{{count}} min late",
+    "risk": "No-show risk",
+    "recommended": "Release recommended",
+    "release": "Release"
   }
 }

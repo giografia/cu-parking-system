@@ -38,7 +38,7 @@ export function replayLog(log) {
   const parked = {};
   const lastEvent = {};
   [...log].reverse().forEach((row) => {
-    if (row.note?.type === "denied") return; //never got in
+    if (row.note?.type === "denied" || row.event === "released") return; //never got in
     if (!row.spaceId) return; // fake rows have no space
     lastEvent[row.spaceId] = row.event;
     if (row.event === "entry") {

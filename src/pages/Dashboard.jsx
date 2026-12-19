@@ -10,6 +10,7 @@ import MyBookingsCard from "../components/dashboard/MyBookingsCard";
 import VipPlatesCard from "../components/dashboard/VipPlatesCard";
 import MyHistoryCard from "../components/dashboard/MyHistoryCard";
 import { useAuth } from "../context/AuthContext";
+import LateBookingsCard from "../components/dashboard/LateBookingCard";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ export default function Dashboard() {
         <TariffsCard />
         <MyBookingsCard />
         {isAdmin && <VipPlatesCard />}
+        {isAdmin && <LateBookingsCard />}
         <AiSuggestionCard />
       </div>
       {isAdmin ? <TrafficLogCard /> : <MyHistoryCard />}

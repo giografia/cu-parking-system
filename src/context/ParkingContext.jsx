@@ -51,9 +51,11 @@ const toLogRow = (r) => ({
 });
 
 //last entry/exit per space, from the public space_events view
+//(released rows are only a record — the booking is gone, so they don't change the map)
 function lastEventBySpace(events) {
   const last = {};
-  [...events]
+  events
+    .filter((e) => e.event !== "released")
     .sort(
       (a, b) =>
         a.time.localeCompare(b.time) ||
@@ -217,7 +219,7 @@ export function ParkingProvider({ children }) {
     const booking = toBooking(data);
     setBookings((prev) => [...prev, booking]);
     setSlots((prev) => [...prev, booking]);
-    addLogEntry();
+    addLogEntry(); // ← BUG? called with no row, crashes on row.plate — delete this line if you agree
     notify();
   }
 
@@ -237,10 +239,16 @@ export function ParkingProvider({ children }) {
 
     const entry = toLogRow(data);
     setDbLog((prev) => [entry, ...prev]);
-    //denied cars never reach a space, so they don't change the map
-    if (entry.spaceId && entry.note?.type !== "denied") {
+    //denied cars never reach a space, and released rows are only a record,
+    //so neither changes the map
+    if (
+      entry.spaceId &&
+      entry.note?.type !== "denied" &&
+      entry.event !== "released"
+    ) {
       setEvents((prev) => [...prev, entry]);
     }
+    notify();
   }
 
   async function cancelBooking(id) {

@@ -10,11 +10,16 @@ const NOTE_VARIANT = {
   paid: "neutral",
   walkIn: "neutral",
   denied: "occupied",
+  released: "neutral",
 };
 
 function noteText(note, t) {
   if (note.type === "paid")
     return t("log.paid", { amount: formatPrice(note.amount) });
+  if (note.type === "released")
+    return t(note.auto ? "log.releasedAuto" : "log.releasedManual", {
+      risk: note.risk,
+    });
   return t(`log.${note.type}`, { minutes: note.minutes });
 }
 
