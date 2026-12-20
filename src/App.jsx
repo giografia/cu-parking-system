@@ -5,6 +5,7 @@ import Spaces from "./pages/Spaces.jsx";
 import Traffic from "./pages/Traffic.jsx";
 import Tariffs from "./pages/Tariffs.jsx";
 import AdminRoute from "./components/auth/AdminRoute";
+import AiTools from "./pages/Assistant.jsx";
 
 export default function App() {
   return (
@@ -21,7 +22,7 @@ export default function App() {
           }
         />
         <Route path="tariffs" element={<Tariffs />} />
-        {/* <Route path="ai" element={<AiTools />} /> */}
+        <Route path="ai" element={<AiTools />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

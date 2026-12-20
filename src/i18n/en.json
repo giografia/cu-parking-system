@@ -12,7 +12,7 @@
     "spaces": "Spaces and booking",
     "traffic": "Traffic log",
     "tariffs": "Tariffs",
-    "ai": "AI tools"
+    "ai": "Assistant"
   },
   "topbar": {
     "search": "Search plate or space",
@@ -288,5 +288,62 @@
     "risk": "No-show risk",
     "recommended": "Release recommended",
     "release": "Release"
+  },
+  "bot": {
+    "title": "Parking assistant",
+    "subtitle": "Ask in English or Georgian",
+    "placeholder": "Ask something…",
+    "send": "Send",
+    "greeting": "Hi! I'm the CU Parking assistant. Ask me about free spaces, prices, opening hours or your bookings — in English or Georgian.",
+    "thanks": "You're welcome! Anything else?",
+    "unknown": "Sorry, I didn't get that. Try asking about free spaces, prices, the fee for a time range, opening hours or your bookings.",
+
+    "space": "Space {{id}} — {{status}}.",
+    "lotCount": "Lot {{lot}}: {{count}}",
+    "allFree": "Free spaces right now — {{list}}. Lot {{lot}} has the most; the nearest free one there is {{id}}.",
+    "lotFree_one": "Lot {{lot}} has {{count}} free space. The nearest to the entrance is {{id}}.",
+    "lotFree_other": "Lot {{lot}} has {{count}} free spaces. The nearest to the entrance is {{id}}.",
+    "lotFull": "Lot {{lot}} is full right now. Try another lot.",
+    "allFull": "All lots are full right now.",
+
+    "priceNow": "Right now parking costs {{now}} per hour. Day (08:00–18:00): {{day}}/h, evening (18:00–23:00): {{evening}}/h.",
+    "priceClosed": "The parking is closed now. Day (08:00–18:00): {{day}}/h, evening (18:00–23:00): {{evening}}/h.",
+    "fee": "{{from}}–{{to}} ({{duration}}) costs {{fee}}.",
+    "feeAsk": "Tell me the time range or how long you'll stay, for example \"from 10:00 to 14:00\" or \"for 3 hours\".",
+    "feeInvalid": "The end time has to be after the start time.",
+    "feeClosed": "The parking is only open {{open}}–{{close}}, so I can only price stays inside those hours.",
+
+    "hours": "The parking is open from {{open}} to {{close}}.",
+    "openNow": "It's open now.",
+    "closedNow": "It's closed now.",
+
+    "book": "Open the Spaces page, pick a free space on the map, choose the time and enter your plate, then pay. Your booking then shows up in My bookings.",
+    "bookGuest": "To book, log in with your university email (@cu.edu.ge). Then pick a space on the Spaces page.",
+
+    "vipInfo": "VIP spaces (purple on the map) are for cars on the VIP list. Those cars park there for free; other cars can't book them.",
+    "vipYes": "{{plate}} is on the VIP list, so it can use VIP spaces for free.",
+    "vipNo": "{{plate}} isn't on the VIP list, so it can't use VIP spaces.",
+
+    "myGuest": "Log in to see your bookings.",
+    "myNone": "You have no active bookings today.",
+    "myList_one": "You have {{count}} active booking today: {{list}}.",
+    "myList_other": "You have {{count}} active bookings today: {{list}}.",
+
+    "actions": {
+      "showOnMap": "Show {{id}} on map",
+      "openBookings": "Open my bookings",
+      "spaces": "Go to Spaces",
+      "tariffs": "See tariffs",
+      "login": "Log in"
+    },
+
+    "suggestions": {
+      "s1": "How many free spaces in lot A?",
+      "s2": "How much from 10:00 to 14:00?",
+      "s3": "When does the parking close?",
+      "s4": "What if I arrive late?",
+      "s5": "Show my bookings",
+      "s6": "რა ღირს ახლა?"
+    }
   }
 }

@@ -3,7 +3,7 @@ import {
   LuListOrdered,
   LuMapPin,
   LuTag,
-  LuZap,
+  LuBot,
 } from "react-icons/lu";
 
 export const NAV_ITEMS = [
@@ -11,5 +11,5 @@ export const NAV_ITEMS = [
   { to: "/spaces", key: "spaces", icon: LuMapPin },
   { to: "/traffic", key: "traffic", icon: LuListOrdered, adminOnly: true },
   { to: "/tariffs", key: "tariffs", icon: LuTag },
-  { to: "/ai", key: "ai", icon: LuZap },
+  { to: "/ai", key: "ai", icon: LuBot },
 ];

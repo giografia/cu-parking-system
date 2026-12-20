@@ -219,7 +219,6 @@ export function ParkingProvider({ children }) {
     const booking = toBooking(data);
     setBookings((prev) => [...prev, booking]);
     setSlots((prev) => [...prev, booking]);
-    addLogEntry(); // ← BUG? called with no row, crashes on row.plate — delete this line if you agree
     notify();
   }
 
