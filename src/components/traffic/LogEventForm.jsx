@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 import Card from "../ui/Card";
 import { useParking } from "../../context/ParkingContext";
 import { LOTS } from "../../data/lots";
-import { calcFee, timeToMinutes } from "../../lib/tariff";
+import { calcFee, timeToMinutes, formatDuration } from "../../lib/tariff";
 import { arrivalNote, isOpenAt, nowTime } from "../../lib/traffic";
 import SimBadge from "../ui/SimBadge";
 import { formatPlate, isValidPlate } from "../../lib/plates";
 import { decide, gateFacts } from "../../lib/rules";
 import { suggestSpace } from "../../lib/optimize";
 import PlateScanner from "./PlateScanner";
+import { predictStay } from "../../lib/stayModel";
 
 //Manually logging a vehicle in simulation, this will be done by a camera that monitors plate numbers on the gate in real life.
 const field =
@@ -49,12 +50,19 @@ export default function LogEventForm() {
 
       //a car with a booking goes to its booked space;
       //otherwise Optimization picks the best one (like a real gate)
+      const myBooking = bookings.find(
+        (b) =>
+          b.plate === cleanPlate && timeToMinutes(b.to) > timeToMinutes(time),
+      );
+
+      //Machine learning: k-NN predicts how long a walk-in will stay
+      const rain = localStorage.getItem("cu-rain") === "true";
+      const prediction = myBooking
+        ? null
+        : predictStay({ plate: cleanPlate, time, rain });
+
       let chosen = spaceId;
       if (!chosen) {
-        const myBooking = bookings.find(
-          (b) =>
-            b.plate === cleanPlate && timeToMinutes(b.to) > timeToMinutes(time),
-        );
         if (myBooking) {
           chosen = myBooking.spaceId;
         } else {
@@ -63,6 +71,7 @@ export default function LogEventForm() {
             time,
             spaces,
             bookings,
+            stay: prediction.minutes,
           });
           if (!best) return setError(t("traffic.errors.noSpace"));
           chosen = best.space.id;
@@ -73,8 +82,12 @@ export default function LogEventForm() {
       const result = decide(
         gateFacts({ plate: cleanPlate, spaceId: chosen, time, bookings }),
       );
-      setDecision({ ...result, plate: cleanPlate, space: chosen });
-
+      setDecision({
+        ...result,
+        plate: cleanPlate,
+        space: chosen,
+        stay: prediction,
+      });
       addLogEntry({
         plate: cleanPlate,
         spaceId: chosen,
@@ -233,6 +246,14 @@ export default function LogEventForm() {
                 {t(`rules.${r.id}`)}
               </p>
             ))}
+            {decision.stay && decision.verdict === "walkIn" && (
+              <p className="mt-1">
+                {t("traffic.predictedStay", {
+                  duration: formatDuration(decision.stay.minutes, t),
+                  count: decision.stay.neighbours.length,
+                })}
+              </p>
+            )}
           </div>
         )}
 

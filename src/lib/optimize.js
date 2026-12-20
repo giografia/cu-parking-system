@@ -4,7 +4,7 @@ import { isVipPlate } from "./plates";
 import { timeToMinutes } from "./tariff";
 import { routeToSpace } from "./lotGraph";
 
-export const DEFAULT_STAY = 120; //minutes, until ML predicts it
+export const DEFAULT_STAY = 120; //minutes fallback when K-NN doesnt predict
 const BOOKED_LATER = 30; //penalty: someone booked this space for later today
 const LOT_LOAD = 40; //penalty × how full the lot is (0–1)
 

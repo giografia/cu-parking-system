@@ -60,3 +60,11 @@ export function feeBreakdown(from, to) {
     };
   }).filter((part) => part.minutes > 0);
 }
+//"3 h", "30 min" or "1 h 30 min" (units translated through t)
+export function formatDuration(minutes, t) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (!h) return t("units.min", { count: m });
+  if (!m) return t("units.h", { count: h });
+  return `${t("units.h", { count: h })} ${t("units.min", { count: m })}`;
+}

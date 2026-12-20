@@ -6,19 +6,12 @@ import {
   calcFee,
   feeBreakdown,
   formatPrice,
+  formatDuration,
 } from "../../lib/tariff";
 
 const field =
   "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-fg outline-none transition focus:border-brand";
 const label = "mb-1.5 block text-xs font-bold text-muted";
-
-function duration(minutes, t) {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (m === 0) return t("tariffsPage.hours", { h });
-  if (h === 0) return t("tariffsPage.minutes", { m });
-  return t("tariffsPage.duration", { h, m });
-}
 
 export default function FeeCalculator() {
   const { t } = useTranslation();
@@ -58,7 +51,7 @@ export default function FeeCalculator() {
       </div>
 
       {parts.length === 0 ? (
-        <p className="mt-4 text-sm font-bold text-red-500">
+        <p className="mt-4 text-sm font-bold text-danger">
           {t("tariffsPage.invalid")}
         </p>
       ) : (
@@ -68,7 +61,9 @@ export default function FeeCalculator() {
               <li key={p.id} className="flex justify-between py-2.5">
                 <span>
                   {t(`tariffsPage.${p.id}`)}{" "}
-                  <span className="text-muted">· {duration(p.minutes, t)}</span>
+                  <span className="text-muted">
+                    · {formatDuration(p.minutes, t)}
+                  </span>
                 </span>
                 <span className="font-semibold">{formatPrice(p.amount)}</span>
               </li>

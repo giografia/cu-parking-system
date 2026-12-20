@@ -133,6 +133,7 @@
     },
     "plate": "License plate"
   },
+  "units": { "h": "{{count}} h", "min": "{{count}} min" },
   "traffic": {
     "title": "Traffic log",
     "subtitle": "Record vehicle entries and exits",
@@ -169,6 +170,7 @@
     "suggest": "Suggest best space",
     "suggested": "Best space: {{id}} (out of {{count}} possible)",
     "goTo": "Go to {{id}}",
+    "predictedStay": "Predicted stay ≈ {{duration}} · {{count}} similar visits",
     "selectSpace": "Auto (best space)",
     "scan": {
       "upload": "Upload gate camera photo",
