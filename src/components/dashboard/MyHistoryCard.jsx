@@ -19,16 +19,13 @@ export default function MyHistoryCard() {
     <Card title={t("dashboard.historyTitle")}>
       {!user ? (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-sm text-muted">{t("dashboard.historyLogin")}</p>
-          <button
-            onClick={openLogin}
-            className="flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-on-brand transition hover:opacity-90"
-          >
+          <p className="text-muted">{t("dashboard.historyLogin")}</p>
+          <button onClick={openLogin} className="btn btn-primary">
             <LuLogIn size={16} /> {t("auth.login")}
           </button>
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-muted">{t("dashboard.noHistory")}</p>
+        <p className="text-muted">{t("dashboard.noHistory")}</p>
       ) : (
         <TrafficTable rows={rows.slice(0, 5)} />
       )}

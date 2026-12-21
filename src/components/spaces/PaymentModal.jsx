@@ -1,26 +1,27 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuX, LuLoader, LuCheck } from "react-icons/lu";
+import { LuX, LuLoaderCircle, LuCheck, LuFlaskConical } from "react-icons/lu";
+import Modal, { ModalHeader } from "../ui/Modal";
+import Plate from "../ui/Plate";
+import Money from "../ui/Money";
 import { formatPrice } from "../../lib/tariff";
-
-const labelClass = "flex flex-col gap-1 text-xs font-semibold text-muted";
 
 //border color depends on the field's status
 function inputClass(status) {
   const border =
     status === "valid"
-      ? "border-free-fg"
+      ? "border-free-fg!"
       : status === "invalid"
-        ? "border-danger"
-        : "border-line focus:border-brand";
-  return `h-11 w-full rounded-[10px] border bg-page pl-3 pr-9 text-sm text-fg outline-none transition-colors ${border}`;
+        ? "border-danger!"
+        : "";
+  return `field pr-9 ${border}`;
 }
 
 //label + input + icon inside + error note under it
 function Field({ label, status, error, className = "", children }) {
   return (
-    <label className={`${labelClass} ${className}`}>
-      {label}
+    <label className={`flex flex-col ${className}`}>
+      <span className="field-label">{label}</span>
       <span className="relative">
         {children}
         {status === "valid" && (
@@ -31,7 +32,7 @@ function Field({ label, status, error, className = "", children }) {
         )}
       </span>
       {status === "invalid" && (
-        <span className="text-xs font-medium text-danger">{error}</span>
+        <span className="mt-1.5 text-sm font-medium text-danger">{error}</span>
       )}
     </label>
   );
@@ -139,61 +140,49 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
     }, 1500);
   }
 
+  const blocked = step === "processing";
+
   return (
-    //dark backdrop — clicking it closes
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-      onClick={() => step !== "processing" && onClose()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="pay-title"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-fg shadow-xl"
-      >
-        {step === "form" && (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <h2 id="pay-title" className="text-lg font-bold">
-                {t("payment.title")}
-              </h2>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t("payment.close")}
-                className="rounded-lg p-1.5 text-muted transition-colors hover:bg-soft hover:text-fg"
-              >
-                <LuX className="size-5" />
-              </button>
+    <Modal onClose={blocked ? null : onClose} labelledBy="pay-title">
+      {step === "form" && (
+        <form onSubmit={handleSubmit} className="flex flex-col overflow-y-auto">
+          <ModalHeader
+            id="pay-title"
+            title={t("payment.title")}
+            onClose={onClose}
+            closeLabel={t("payment.close")}
+          />
+
+          <div className="flex flex-col gap-4 px-6 pt-5 pb-6">
+            {/*booking summary, like a parking ticket */}
+            <div className="flex items-center gap-4 rounded-lg bg-page p-4">
+              <span className="font-display text-[44px] leading-none font-semibold">
+                {booking.spaceId}
+              </span>
+              <span className="flex min-w-0 flex-col gap-1.5">
+                <span className="font-medium tabular">
+                  {booking.from}–{booking.to}
+                </span>
+                <Plate plate={booking.plate} />
+              </span>
+              <Money
+                amount={booking.fee}
+                className="ml-auto font-display text-[28px] leading-none font-semibold"
+              />
             </div>
 
-            <p className="rounded-[10px] bg-book-bg px-3 py-2 text-xs font-semibold text-book-fg">
-              {t("payment.simNote")}
-            </p>
-
-            <button
-              type="button"
-              onClick={fillTestCard}
-              className="self-start text-xs font-bold text-brand transition-opacity hover:opacity-75"
-            >
-              {t("payment.fillTest")}
-            </button>
-
-            {/*booking summary */}
-            <div className="flex items-center justify-between rounded-[10px] bg-soft p-3 text-sm">
-              <span className="flex flex-col gap-0.5">
-                <span>
-                  <b className="text-base">{booking.spaceId}</b>{" "}
-                  <span className="text-muted">
-                    · {booking.from} – {booking.to}
-                  </span>
-                </span>
-                <span className="font-bold tracking-wide text-muted">
-                  {booking.plate}
-                </span>
-              </span>
-              <b className="text-base">{formatPrice(booking.fee)}</b>
+            <div className="flex items-start gap-2.5 rounded-lg border border-dashed border-book-fg/40 px-3 py-2.5 text-sm text-book-fg">
+              <LuFlaskConical aria-hidden="true" className="mt-0.5 shrink-0" />
+              <p>
+                {t("payment.simNote")}{" "}
+                <button
+                  type="button"
+                  onClick={fillTestCard}
+                  className="font-semibold underline underline-offset-2"
+                >
+                  {t("payment.fillTest")}
+                </button>
+              </p>
             </div>
 
             <Field
@@ -269,47 +258,50 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
             <button
               type="submit"
               disabled={!isValid}
-              className="min-h-12 rounded-[10px] bg-brand text-[15px] font-bold text-on-brand transition duration-200 ease-out
-                enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg enabled:hover:shadow-brand/30
-                enabled:active:translate-y-0 enabled:active:scale-[0.98]
-                disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-primary mt-1 min-h-12 text-base"
             >
               {t("payment.pay", { amount: formatPrice(booking.fee) })}
             </button>
-          </form>
-        )}
-
-        {step === "processing" && (
-          <div className="flex flex-col items-center gap-3 py-10">
-            <LuLoader className="size-9 animate-spin text-brand" />
-            <p className="font-semibold">{t("payment.processing")}</p>
           </div>
-        )}
+        </form>
+      )}
 
-        {step === "success" && (
-          <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-free-bg text-free-fg">
-              <LuCheck className="size-8" />
-            </span>
-            <h2 id="pay-title" className="text-lg font-bold">
-              {t("payment.success")}
-            </h2>
-            <p className="text-sm text-muted">
-              {t("payment.successText", {
-                id: booking.spaceId,
-                from: booking.from,
-                to: booking.to,
-              })}
-            </p>
-            <button
-              onClick={onClose}
-              className="mt-2 min-h-11 w-full rounded-[10px] bg-brand font-bold text-on-brand transition-opacity hover:opacity-90"
-            >
-              {t("payment.done")}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+      {step === "processing" && (
+        <div
+          role="status"
+          className="flex flex-col items-center gap-3 px-6 py-16"
+        >
+          <LuLoaderCircle
+            aria-hidden="true"
+            className="size-9 animate-spin text-brand"
+          />
+          <p className="font-semibold">{t("payment.processing")}</p>
+        </div>
+      )}
+
+      {step === "success" && (
+        <div className="flex flex-col items-center gap-3 px-6 pt-10 pb-6 text-center">
+          <span className="flex size-14 items-center justify-center rounded-full bg-free-bg text-free-fg">
+            <LuCheck aria-hidden="true" className="size-8" />
+          </span>
+          <h2
+            id="pay-title"
+            className="font-display text-[28px] leading-tight font-semibold"
+          >
+            {t("payment.success")}
+          </h2>
+          <p className="text-muted">
+            {t("payment.successText", {
+              id: booking.spaceId,
+              from: booking.from,
+              to: booking.to,
+            })}
+          </p>
+          <button onClick={onClose} className="btn btn-primary mt-3 w-full">
+            {t("payment.done")}
+          </button>
+        </div>
+      )}
+    </Modal>
   );
 }

@@ -40,7 +40,7 @@ function initials(email) {
 function Avatar({ email, className = "" }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center bg-brand font-semibold text-on-brand ${className}`}
+      className={`flex shrink-0 items-center justify-center bg-brand font-display text-base font-semibold text-on-brand ${className}`}
     >
       {initials(email)}
     </span>
@@ -73,10 +73,7 @@ export default function UserButton() {
 
   if (!user) {
     return (
-      <button
-        onClick={openLogin}
-        className="flex items-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-on-brand transition hover:opacity-90"
-      >
+      <button onClick={openLogin} className="btn btn-primary">
         <LuLogIn size={16} /> {t("auth.login")}
       </button>
     );
@@ -92,30 +89,30 @@ export default function UserButton() {
         onClick={() => setOpen((o) => !o)}
         aria-label={t("auth.account")}
         aria-expanded={open}
-        className="rounded-xl transition hover:ring-4 hover:ring-brand/25 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40"
+        className="rounded-lg transition-shadow hover:ring-3 hover:ring-brand/25"
       >
-        <Avatar email={user.email} className="size-11 rounded-xl text-sm" />
+        <Avatar email={user.email} className="size-11 rounded-lg text-sm" />
       </button>
 
       {/* always rendered so it can animate open AND closed */}
       <div
         inert={!open}
-        className={`absolute right-0 top-full z-40 mt-2 w-72 origin-top-right rounded-2xl border border-line bg-surface p-1.5 shadow-xl transition duration-150 ease-out ${
+        className={`absolute right-0 top-full z-40 mt-2 w-72 origin-top-right rounded-[10px] border border-line bg-surface shadow-[0_12px_32px_-12px_rgb(15_23_42/0.35)] transition duration-150 ease-out ${
           open
             ? "translate-y-0 scale-100 opacity-100"
             : "pointer-events-none -translate-y-1 scale-95 opacity-0"
         }`}
       >
         {/*inner card */}
-        <div className="overflow-hidden rounded-xl border border-line bg-soft shadow-sm">
+        <div>
           {/*header */}
-          <div className="flex items-center gap-3 p-3">
+          <div className="flex items-center gap-3 p-4">
             <div className="relative">
               <Avatar
                 email={user.email}
-                className="size-10 rounded-lg text-sm"
+                className="size-10 rounded-md text-sm"
               />
-              <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-free-fg ring-2 ring-soft" />
+              <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-free-fg ring-2 ring-surface" />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -126,11 +123,11 @@ export default function UserButton() {
             </div>
 
             {isAdmin ? (
-              <span className="flex items-center gap-1 rounded-md bg-brand px-2 py-1 text-xs font-semibold text-on-brand">
+              <span className="flex items-center gap-1 rounded-[5px] bg-soft px-2 py-0.5 text-[13px] font-semibold text-brand-ink">
                 <LuShieldCheck size={13} /> {t("auth.roleAdmin")}
               </span>
             ) : (
-              <span className="rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-muted">
+              <span className="rounded-[5px] bg-page px-2 py-0.5 text-[13px] font-medium text-muted">
                 {t("auth.roleUser")}
               </span>
             )}
@@ -146,7 +143,7 @@ export default function UserButton() {
                     setOpen(false);
                     if (key === "bookings") openBookings(); //the other items are still demo
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-fg transition hover:bg-surface"
+                  className="flex min-h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-[15px] text-fg hover:bg-page"
                 >
                   <Icon size={17} className="text-muted" />
                   {t(`auth.menu.${key}`)}
@@ -157,14 +154,14 @@ export default function UserButton() {
         </div>
 
         {/*footer */}
-        <div className="flex items-center justify-between px-2 pb-0.5 pt-2">
+        <div className="flex items-center justify-between border-t border-line px-4 py-3">
           <span className="text-xs text-muted">CU Parking v1.0</span>
           <button
             onClick={() => {
               setOpen(false);
               signOut();
             }}
-            className="flex items-center gap-1.5 rounded-lg border border-line bg-soft px-3 py-1.5 text-sm font-medium text-fg transition hover:border-danger hover:text-danger"
+            className="flex min-h-9 items-center gap-1.5 rounded-md border border-line px-3 text-sm font-medium text-fg hover:border-danger hover:text-danger"
           >
             <LuLogOut size={14} />
             {t("auth.logout")}

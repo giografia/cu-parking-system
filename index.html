@@ -3,7 +3,7 @@
   <head>
     <script>
       const saved = localStorage.getItem("cu-theme");
-      const dark = window.matchMedia("(prefers-color-theme: dark)").matches;
+      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       document.documentElement.setAttribute(
         "data-theme",
         saved || (dark ? "dark" : "light"),
@@ -11,6 +11,7 @@
     </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#1f5fa6" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CU Parking</title>
   </head>

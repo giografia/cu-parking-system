@@ -23,7 +23,9 @@
     "admin": "Admin"
   },
   "sidebar": {
-    "lotInfo": "Lot {{id}} · {{count}} spaces"
+    "lotInfo": "Lot {{id}} has {{count}} spaces",
+    "freeNow_one": "space free right now",
+    "freeNow_other": "spaces free right now"
   },
   "status": {
     "free": "Free",
@@ -39,7 +41,7 @@
   },
   "dashboard": {
     "title": "Parking overview",
-    "subtitle": "All lots · updated just now",
+    "subtitle": "Where you can park right now, and what it costs.",
     "occupancy": "Occupancy",
     "occupancySub": "{{used}} of {{total}} spaces are occupied or reserved",
     "aiTitle": "AI suggestion",
@@ -51,14 +53,19 @@
     "vipHint": "These plates can book VIP spaces for free.",
     "historyTitle": "My parking history",
     "noHistory": "No entries or exits for your cars yet.",
-    "historyLogin": "Log in to see your parking history."
+    "historyLogin": "Log in to see your parking history.",
+    "manageBookings": "View all",
+    "findSpace": "Find a space"
   },
   "tariffs": {
     "title": "Tariffs",
     "perHour": "Price per hour",
     "now": "Now",
     "day": "Day",
-    "evening": "Evening"
+    "evening": "Evening",
+    "calculate": "Work out a fee",
+    "perHourShort": "/ hour",
+    "closed": "Closed now. The gate opens at 08:00."
   },
   "spaces": {
     "title": "Spaces and booking",
@@ -89,7 +96,10 @@
     "vipDenied": "This plate isn't on the VIP list, so you can't book this space.",
     "plateInvalid": "Enter a plate like AA-123-BB.",
     "nearest": "Nearest free space",
-    "plateOverlap": "This car already has a booking at that time."
+    "plateOverlap": "This car already has a booking at that time.",
+    "lots": "Parking lots",
+    "lotWord": "Lot",
+    "loginPrompt": "Log in with your university email to see the lot map and book a space."
   },
   "log": {
     "title": "Recent entries and exits",
@@ -108,7 +118,8 @@
     "denied": "Denied",
     "released": "Released",
     "releasedAuto": "Auto-released · {{risk}}% risk",
-    "releasedManual": "Probability of being late - {{risk}}%"
+    "releasedManual": "Probability of being late - {{risk}}%",
+    "openFull": "Open full log"
   },
   "payment": {
     "title": "Payment",
@@ -131,9 +142,13 @@
       "cvc": "CVC must be 3 digits",
       "plate": "Format: AA-123-BB"
     },
-    "plate": "License plate"
+    "plate": "License plate",
+    "fillTest": "Fill in a test card"
   },
-  "units": { "h": "{{count}} h", "min": "{{count}} min" },
+  "units": {
+    "h": "{{count}} h",
+    "min": "{{count}} min"
+  },
   "traffic": {
     "title": "Traffic log",
     "subtitle": "Record vehicle entries and exits",
@@ -181,7 +196,10 @@
       "result": "Recognised:",
       "incomplete": "Not all 7 characters found — check the plate",
       "failed": "No characters found. Try a tighter box."
-    }
+    },
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "filter": "Show events"
   },
   "tariffsPage": {
     "title": "Tariffs",
@@ -189,7 +207,7 @@
     "day": "Day rate",
     "evening": "Evening rate",
     "closed": "Closed",
-    "perHour": "hour",
+    "perHour": "per hour",
     "closedText": "No overnight parking",
     "activeNow": "Active now",
     "timelineTitle": "24-hour overview",
@@ -255,7 +273,6 @@
   },
   "myBookings": {
     "title": "My bookings",
-    "subtitle": "Today · {{count}} booking(s)",
     "empty": "You have no bookings today.",
     "open": "Open my bookings",
     "close": "Close",
@@ -275,7 +292,9 @@
     "cancel": "Cancel booking",
     "cancelConfirm": "Cancel this booking?",
     "cancelYes": "Yes, cancel",
-    "cancelKeep": "Keep it"
+    "cancelKeep": "Keep it",
+    "subtitle_one": "Today: {{count}} booking",
+    "subtitle_other": "Today: {{count}} bookings"
   },
   "late": {
     "title": "Late bookings",
@@ -287,7 +306,9 @@
     "minutes": "{{count}} min late",
     "risk": "No-show risk",
     "recommended": "Release recommended",
-    "release": "Release"
+    "release": "Release",
+    "count_one": "{{count}} waiting",
+    "count_other": "{{count}} waiting"
   },
   "bot": {
     "title": "Parking assistant",
@@ -297,7 +318,6 @@
     "greeting": "Hi! I'm the CU Parking assistant. Ask me about free spaces, prices, opening hours or your bookings — in English or Georgian.",
     "thanks": "You're welcome! Anything else?",
     "unknown": "Sorry, I didn't get that. Try asking about free spaces, prices, the fee for a time range, opening hours or your bookings.",
-
     "space": "Space {{id}} — {{status}}.",
     "lotCount": "Lot {{lot}}: {{count}}",
     "allFree": "Free spaces right now — {{list}}. Lot {{lot}} has the most; the nearest free one there is {{id}}.",
@@ -305,30 +325,24 @@
     "lotFree_other": "Lot {{lot}} has {{count}} free spaces. The nearest to the entrance is {{id}}.",
     "lotFull": "Lot {{lot}} is full right now. Try another lot.",
     "allFull": "All lots are full right now.",
-
     "priceNow": "Right now parking costs {{now}} per hour. Day (08:00–18:00): {{day}}/h, evening (18:00–23:00): {{evening}}/h.",
     "priceClosed": "The parking is closed now. Day (08:00–18:00): {{day}}/h, evening (18:00–23:00): {{evening}}/h.",
     "fee": "{{from}}–{{to}} ({{duration}}) costs {{fee}}.",
     "feeAsk": "Tell me the time range or how long you'll stay, for example \"from 10:00 to 14:00\" or \"for 3 hours\".",
     "feeInvalid": "The end time has to be after the start time.",
     "feeClosed": "The parking is only open {{open}}–{{close}}, so I can only price stays inside those hours.",
-
     "hours": "The parking is open from {{open}} to {{close}}.",
     "openNow": "It's open now.",
     "closedNow": "It's closed now.",
-
     "book": "Open the Spaces page, pick a free space on the map, choose the time and enter your plate, then pay. Your booking then shows up in My bookings.",
     "bookGuest": "To book, log in with your university email (@cu.edu.ge). Then pick a space on the Spaces page.",
-
     "vipInfo": "VIP spaces (purple on the map) are for cars on the VIP list. Those cars park there for free; other cars can't book them.",
     "vipYes": "{{plate}} is on the VIP list, so it can use VIP spaces for free.",
     "vipNo": "{{plate}} isn't on the VIP list, so it can't use VIP spaces.",
-
     "myGuest": "Log in to see your bookings.",
     "myNone": "You have no active bookings today.",
     "myList_one": "You have {{count}} active booking today: {{list}}.",
     "myList_other": "You have {{count}} active bookings today: {{list}}.",
-
     "actions": {
       "showOnMap": "Show {{id}} on map",
       "openBookings": "Open my bookings",
@@ -336,7 +350,6 @@
       "tariffs": "See tariffs",
       "login": "Log in"
     },
-
     "suggestions": {
       "s1": "How many free spaces in lot A?",
       "s2": "How much from 10:00 to 14:00?",
@@ -345,5 +358,14 @@
       "s5": "Show my bookings",
       "s6": "რა ღირს ახლა?"
     }
+  },
+  "board": {
+    "title": "Free spaces",
+    "full": "{{pct}}% full: {{used}} of {{total}} spaces taken or reserved",
+    "spaces_one": "{{count}} space",
+    "spaces_other": "{{count}} spaces",
+    "free": "free",
+    "lotFull": "Full",
+    "nearest": "Closest to the gate"
   }
 }

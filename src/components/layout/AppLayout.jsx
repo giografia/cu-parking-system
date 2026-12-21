@@ -34,14 +34,14 @@ export default function AppLayout() {
       )}
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-3 bg-side px-4 py-2 lg:hidden">
+        <div className="sticky top-0 z-20 flex items-center gap-3 bg-side px-4 py-2.5 lg:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label={t("nav.open")}
             aria-expanded={menuOpen}
             aria-controls="app-sidebar"
-            className="flex size-11 items-center justify-center rounded-lg border border-white/40 text-white"
+            className="flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/15 focus-visible:outline-white"
           >
             <LuMenu aria-hidden="true" size={22} />
           </button>
@@ -50,7 +50,7 @@ export default function AppLayout() {
 
         <main
           key={pathname}
-          className="mx-auto flex max-w-350 flex-col gap-6 px-4 py-5 sm:px-8 sm:py-6"
+          className="mx-auto flex max-w-350 flex-col gap-6 px-4 pt-6 pb-12 sm:px-8 lg:pt-8"
         >
           <Outlet />
         </main>

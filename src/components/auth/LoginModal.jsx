@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuX } from "react-icons/lu";
+import Modal from "../ui/Modal";
 import { useAuth } from "../../context/AuthContext";
 
 const DOMAIN = "@cu.edu.ge";
-const INPUT =
-  "w-full rounded-lg border border-line bg-page px-3 py-2 text-fg outline-none transition focus:border-brand";
 
 export default function LoginModal() {
   const { t } = useTranslation();
@@ -48,32 +46,50 @@ export default function LoginModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="fade-up w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-xl">
-        <div className="mb-1 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-fg">
+    <Modal onClose={closeLogin} labelledBy="login-title" className="max-w-sm">
+      {/*a parking sign as the header */}
+      <div className="flex items-center gap-4 bg-side px-6 py-5 text-white">
+        <span
+          aria-hidden="true"
+          className="flex size-12 shrink-0 items-center justify-center rounded-[8px] border-2 border-white font-display text-[34px] leading-none font-bold"
+        >
+          P
+        </span>
+        <span className="leading-tight">
+          <span className="block font-display text-[22px] font-semibold">
+            {t("app.name")}
+          </span>
+          <span className="block text-sm text-white/75">
+            {t("app.university")}
+          </span>
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-5 px-6 pt-5 pb-6">
+        <div>
+          <h2
+            id="login-title"
+            className="font-display text-[28px] leading-tight font-semibold"
+          >
             {t(mode === "login" ? "auth.loginTitle" : "auth.registerTitle")}
           </h2>
-          <button
-            onClick={closeLogin}
-            className="rounded-lg p-1 text-muted hover:bg-soft hover:text-fg"
-            aria-label={t("auth.guest")}
-          >
-            <LuX size={18} />
-          </button>
+          <p className="mt-1 text-muted">{t("auth.hint")}</p>
         </div>
-        <p className="mb-5 text-sm text-muted">{t("auth.hint")}</p>
 
-        {/* tabs */}
-        <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-soft p-1">
+        <div
+          role="tablist"
+          className="grid grid-cols-2 gap-1 rounded-lg bg-page p-1"
+        >
           {["login", "register"].map((m) => (
             <button
               key={m}
               type="button"
+              role="tab"
+              aria-selected={mode === m}
               onClick={() => switchMode(m)}
-              className={`rounded-md py-1.5 text-sm font-medium transition ${
+              className={`min-h-10 rounded-md text-[15px] font-medium transition-colors ${
                 mode === m
-                  ? "bg-surface text-fg shadow-sm"
+                  ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.12)]"
                   : "text-muted hover:text-fg"
               }`}
             >
@@ -82,20 +98,20 @@ export default function LoginModal() {
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-sm text-muted">
-            {t("auth.email")}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <label className="flex flex-col">
+            <span className="field-label">{t("auth.email")}</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@cu.edu.ge"
               autoComplete="email"
-              className={INPUT}
+              className="field"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-muted">
-            {t("auth.password")}
+          <label className="flex flex-col">
+            <span className="field-label">{t("auth.password")}</span>
             <input
               type="password"
               value={password}
@@ -103,18 +119,20 @@ export default function LoginModal() {
               autoComplete={
                 mode === "login" ? "current-password" : "new-password"
               }
-              className={INPUT}
+              className="field"
             />
           </label>
 
           {error && (
-            <p className="text-sm text-danger">{t(`auth.errors.${error}`)}</p>
+            <p role="alert" className="text-sm font-medium text-danger">
+              {t(`auth.errors.${error}`)}
+            </p>
           )}
 
           <button
             type="submit"
             disabled={busy}
-            className="mt-1 rounded-lg bg-brand py-2.5 font-semibold text-on-brand transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
+            className="btn btn-primary mt-1 min-h-12 text-base"
           >
             {busy
               ? "…"
@@ -125,12 +143,12 @@ export default function LoginModal() {
           <button
             type="button"
             onClick={closeLogin}
-            className="text-sm text-muted hover:text-fg"
+            className="min-h-10 rounded-md text-[15px] text-muted hover:text-fg"
           >
             {t("auth.guest")}
           </button>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

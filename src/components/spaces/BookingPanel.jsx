@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Card from "../ui/Card";
-import { LuCheck, LuChevronDown, LuCrown, LuX } from "react-icons/lu";
-import {
-  calcFee,
-  formatPrice,
-  timeToMinutes,
-  TIME_OPTIONS,
-} from "../../lib/tariff";
+import Money from "../ui/Money";
+import TimeSelect from "../ui/TimeSelect";
+import { LuCheck, LuCrown, LuX } from "react-icons/lu";
+import { calcFee, timeToMinutes, TIME_OPTIONS } from "../../lib/tariff";
 import { useParking } from "../../context/ParkingContext";
 import {
   formatPlate,
@@ -17,14 +14,11 @@ import {
 } from "../../lib/plates";
 import { decide } from "../../lib/rules";
 
-const inputClass =
-  "h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-line bg-page pl-2.5 pr-8 text-sm text-fg transition-colors hover:border-brand";
-
-//border color depends on the plate's status (same idea as PaymentModal)
-const PLATE_BORDER = {
-  idle: "border-line hover:border-brand focus:border-brand",
-  valid: "border-free-fg",
-  invalid: "border-danger",
+//the plate field is drawn as a number plate; its frame shows the status
+const PLATE_FRAME = {
+  idle: "border-plate-ink/70 focus-within:ring-3 focus-within:ring-brand/30",
+  valid: "border-free-fg ring-2 ring-free-fg/30",
+  invalid: "border-danger ring-2 ring-danger/30",
 };
 
 export default function BookingPanel({
@@ -90,64 +84,85 @@ export default function BookingPanel({
   return (
     <Card title={t("spaces.bookTitle")} className={className}>
       {!selectedId ? (
-        <p className="text-muted">{t("spaces.pickHint")}</p>
+        <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-line px-6 py-10 text-center">
+          {/*an empty bay, waiting for a pick */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 64 80"
+            className="h-20 w-16 text-muted"
+          >
+            <path
+              d="M4 76V4M60 76V4M4 4h56"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <text
+              x="32"
+              y="50"
+              textAnchor="middle"
+              fontSize="30"
+              fontWeight="700"
+              fill="currentColor"
+              className="font-display"
+            >
+              P
+            </text>
+          </svg>
+          <p className="max-w-[28ch] text-muted">{t("spaces.pickHint")}</p>
+        </div>
       ) : isClosed ? (
         <p className="text-muted">{t("spaces.closedToday")}</p>
       ) : (
-        <div className="flex flex-col gap-3.5">
-          <div className="flex items-center justify-between rounded-[10px] bg-soft p-3">
-            <span className="text-[13px] font-semibold text-muted">
-              {t("spaces.space")}
-            </span>
-            <span className="text-xl font-bold">{selectedId}</span>
+        <div className="flex flex-col gap-5">
+          <div className="flex items-end justify-between gap-3 border-b border-line pb-4">
+            <div>
+              <p className="text-[13px] font-semibold text-muted">
+                {t("spaces.space")}
+              </p>
+              <p className="font-display text-[56px] leading-[0.9] font-semibold">
+                {selectedId}
+              </p>
+            </div>
+            {isVip && (
+              <span className="flex items-center gap-1.5 rounded-[5px] bg-vip-bg px-2 py-1 text-[13px] font-semibold text-vip-fg">
+                <LuCrown aria-hidden="true" className="size-4" />
+                VIP
+              </span>
+            )}
           </div>
+
           {isVip && (
-            <p className="flex items-center gap-2 rounded-[10px] bg-vip-bg p-3 text-xs font-semibold text-vip-fg">
-              <LuCrown className="size-4 shrink-0" />
-              {t("spaces.vipNote")}
-            </p>
+            <p className="-mt-2 text-sm text-vip-fg">{t("spaces.vipNote")}</p>
           )}
 
           <div className="flex gap-3">
-            <label className="flex flex-1 flex-col gap-1 text-xs font-semibold text-muted">
-              {t("spaces.from")}
-              <span className="relative">
-                <select
-                  value={start}
-                  onChange={(e) => setFrom(e.target.value)}
-                  className={inputClass}
-                >
-                  {fromOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
-                    </option>
-                  ))}
-                </select>
-                <LuChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
-              </span>
-            </label>
-            <label className="flex flex-1 flex-col gap-1 text-xs font-semibold text-muted">
-              {t("spaces.to")}
-              <span className="relative">
-                <select
-                  value={end}
-                  onChange={(e) => setTo(e.target.value)}
-                  className={inputClass}
-                >
-                  {toOptions.map((time) => (
-                    <option key={time} value={time}>
-                      {time}
-                    </option>
-                  ))}
-                </select>
-                <LuChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
-              </span>
-            </label>
+            <TimeSelect
+              label={t("spaces.from")}
+              value={start}
+              options={fromOptions}
+              onChange={setFrom}
+            />
+            <TimeSelect
+              label={t("spaces.to")}
+              value={end}
+              options={toOptions}
+              onChange={setTo}
+            />
           </div>
 
-          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
-            {t("payment.plate")}
-            <span className="relative">
+          <label className="flex flex-col">
+            <span className="field-label">{t("payment.plate")}</span>
+            <span
+              className={`relative flex h-13 items-stretch overflow-hidden rounded-md border-2 bg-plate text-plate-ink transition-shadow ${PLATE_FRAME[plateStatus]}`}
+            >
+              <span
+                aria-hidden="true"
+                className="flex w-7 shrink-0 flex-col items-center justify-end bg-[#1f4fa0] pb-1 text-[10px] leading-none font-bold text-white"
+              >
+                GE
+              </span>
               <input
                 value={plate}
                 onChange={(e) => setPlate(formatPlate(e.target.value))}
@@ -156,43 +171,48 @@ export default function BookingPanel({
                 placeholder="AA-123-BB"
                 maxLength={9}
                 autoComplete="off"
-                className={`h-11 w-full rounded-[10px] border bg-page pl-2.5 pr-9 text-sm font-bold tracking-wide text-fg uppercase outline-none transition-colors ${PLATE_BORDER[plateStatus]}`}
+                spellCheck={false}
+                className="min-w-0 flex-1 bg-transparent px-3 font-display text-[26px] font-semibold tracking-[0.08em] uppercase outline-none placeholder:text-plate-ink/30"
               />
               {plateStatus === "valid" && (
-                <LuCheck className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-free-fg" />
+                <LuCheck
+                  aria-hidden="true"
+                  className="pointer-events-none my-auto mr-3 size-5 shrink-0 text-[#17683f]"
+                />
               )}
               {plateStatus === "invalid" && (
-                <LuX className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-danger" />
+                <LuX
+                  aria-hidden="true"
+                  className="pointer-events-none my-auto mr-3 size-5 shrink-0 text-[#b42318]"
+                />
               )}
             </span>
             {plateStatus === "invalid" && (
-              <span className="font-medium text-danger">{t(plateError)}</span>
+              <span
+                role="alert"
+                className="mt-1.5 text-sm font-medium text-danger"
+              >
+                {t(plateError)}
+              </span>
             )}
           </label>
 
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-semibold text-muted">
-              {t("spaces.fee")}
-            </span>
-            <span className="text-[22px] font-bold">
-              {isVip ? t("spaces.vipFree") : formatPrice(fee)}
+          <div className="flex items-baseline justify-between border-t border-line pt-4">
+            <span className="font-semibold text-muted">{t("spaces.fee")}</span>
+            <span className="font-display text-[34px] leading-none font-semibold tabular">
+              {isVip ? t("spaces.vipFree") : <Money amount={fee} />}
             </span>
           </div>
 
           <button
             onClick={handleClick}
             disabled={plate === "" || (!isVip && fee === 0)}
-            className="min-h-12 rounded-[10px] bg-brand text-[15px] font-bold text-on-brand
-           transition duration-200 ease-out
-           enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg enabled:hover:shadow-brand/30
-           enabled:active:translate-y-0 enabled:active:scale-[0.98]
-           disabled:cursor-not-allowed disabled:opacity-50
-           motion-reduce:transition-none"
+            className="btn btn-primary min-h-12 text-base"
           >
             {isVip ? t("spaces.vipBook") : t("spaces.book")}
           </button>
 
-          <p className="text-xs text-muted">{t("spaces.simNote")}</p>
+          <p className="-mt-2 text-sm text-muted">{t("spaces.simNote")}</p>
         </div>
       )}
     </Card>

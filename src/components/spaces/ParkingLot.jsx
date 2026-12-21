@@ -3,29 +3,25 @@ import { W, H, AISLE, CURB, PAD, lotLayout } from "../../lib/lotLayout";
 import { useMemo } from "react";
 import { routeToSpace } from "../../lib/lotGraph";
 
-const BAY_FILL = {
-  free: "fill-free-bg",
-  occupied: "fill-transparent",
-  booked: "fill-book-bg",
-  vip: "fill-vip-bg",
-};
+//bay paint on asphalt, per status
 const LABEL_FILL = {
-  free: "fill-free-fg",
-  occupied: "fill-muted",
-  booked: "fill-book-fg",
-  vip: "fill-vip-fg",
+  free: "fill-bay-free",
+  occupied: "fill-aisle-mark",
+  booked: "fill-bay-booked",
+  vip: "fill-bay-vip",
 };
 
 function bayClass(space, isSelected) {
-  if (isSelected) return "fill-brand/20";
-  if (space.mine) return "fill-brand/15";
+  if (isSelected) return "fill-accent/25";
+  if (space.mine) return "fill-bay-mine/25";
   if (space.status === "free") {
-    return "fill-free-fg/10 transition-colors duration-150 group-hover:fill-free-fg/25 group-focus-visible:fill-free-fg/25";
+    return "fill-bay-free/25 transition-colors duration-150 group-hover:fill-bay-free/45";
   }
   if (space.status === "vip") {
-    return "fill-vip-bg transition-colors duration-150 group-hover:fill-vip-fg/20 group-focus-visible:fill-vip-fg/35";
+    return "fill-bay-vip/20 transition-colors duration-150 group-hover:fill-bay-vip/40";
   }
-  return BAY_FILL[space.status];
+  if (space.status === "booked") return "fill-bay-booked/10";
+  return "fill-transparent";
 }
 
 function routeLine(path) {
@@ -65,14 +61,14 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-lg bg-asphalt">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="mx-auto h-auto max-h-[calc(100svh-330px)] w-full min-w-140"
+        className="mx-auto h-auto max-h-[calc(100svh-300px)] w-full min-w-140"
         role="group"
         aria-label={label}
       >
-        <rect width={width} height={height} rx="12" className="fill-asphalt" />
+        <rect width={width} height={height} className="fill-asphalt" />
 
         {aisles.map((aisle, a) => (
           <g key={a}>
@@ -94,8 +90,8 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
               x2={width - PAD}
               y2={aisle.aisleY + AISLE / 2}
               className="stroke-aisle-mark"
-              strokeWidth="3"
-              strokeDasharray="18 14"
+              strokeWidth="2"
+              strokeDasharray="16 14"
             />
             <path
               d={`M${PAD + 6} ${aisle.aisleY + AISLE / 2 - 10} l14 10 l-14 10`}
@@ -110,10 +106,10 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                 x={PAD + 13}
                 y={aisle.aisleY + AISLE / 2 - 16}
                 textAnchor="middle"
-                fontSize="10"
-                fontWeight="800"
+                fontSize="11"
+                fontWeight="700"
                 letterSpacing="1"
-                className="fill-lot-line"
+                className="fill-lot-line font-display"
               >
                 IN
               </text>
@@ -128,7 +124,7 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                   x2={x0 + row.spaces.length * W}
                   y2={row.opensDown ? row.y : row.y + H}
                   className="stroke-lot-line"
-                  strokeWidth="3"
+                  strokeWidth="2.5"
                 />
                 {Array.from({ length: row.spaces.length + 1 }, (_, i) => (
                   <line
@@ -138,7 +134,7 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                     x2={x0 + i * W}
                     y2={row.y + H}
                     className="stroke-lot-line"
-                    strokeWidth="3"
+                    strokeWidth="2.5"
                   />
                 ))}
 
@@ -173,7 +169,15 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                       />
 
                       {space.status === "occupied" && (
-                        <Car x={x} y={row.y} facingUp={!row.opensDown} />
+                        <Car
+                          x={x}
+                          y={row.y}
+                          facingUp={!row.opensDown}
+                          seed={
+                            parseInt(space.id.slice(1), 10) * 5 +
+                            space.id.charCodeAt(0)
+                          }
+                        />
                       )}
 
                       {space.status === "booked" && !space.mine && (
@@ -184,13 +188,13 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                             width={W - 16}
                             height={H - 16}
                             rx="4"
-                            className="fill-none stroke-book-fg"
+                            className="fill-none stroke-bay-booked"
                             strokeWidth="2"
                             strokeDasharray="5 4"
                           />
                           <g
                             transform={`translate(${x + W / 2} ${row.y + H / 2})`}
-                            className="fill-none stroke-book-fg"
+                            className="fill-none stroke-bay-booked"
                             strokeWidth="2"
                             strokeLinecap="round"
                           >
@@ -208,12 +212,12 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                             width={W - 16}
                             height={H - 16}
                             rx="6"
-                            className="fill-none stroke-brand"
+                            className="fill-none stroke-bay-mine"
                             strokeWidth="2"
                           />
                           <g
                             transform={`translate(${x + W / 2} ${row.y + H / 2})`}
-                            className="fill-none stroke-brand"
+                            className="fill-none stroke-bay-mine"
                             strokeWidth="2"
                             strokeLinecap="round"
                           >
@@ -228,10 +232,10 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                           x={x + W / 2}
                           y={row.y + H / 2 + 5}
                           textAnchor="middle"
-                          fontSize="13"
-                          fontWeight="800"
+                          fontSize="15"
+                          fontWeight="700"
                           letterSpacing="1"
-                          className="fill-vip-fg"
+                          className="fill-bay-vip font-display"
                         >
                           VIP
                         </text>
@@ -243,9 +247,9 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                           x={x + W / 2}
                           y={row.y + H / 2 + 7}
                           textAnchor="middle"
-                          fontSize="20"
-                          fontWeight="800"
-                          className="fill-free-fg opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                          fontSize="24"
+                          fontWeight="700"
+                          className="fill-bay-free font-display opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                         >
                           P
                         </text>
@@ -260,16 +264,16 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                             width={W - 16}
                             height={H - 16}
                             rx="6"
-                            className="fill-none stroke-brand"
-                            strokeWidth="2"
+                            className="fill-none stroke-accent"
+                            strokeWidth="2.5"
                           />
                           <g
                             transform={`translate(${x + W / 2} ${row.y + H / 2})`}
                           >
-                            <circle r="12" className="fill-brand" />
+                            <circle r="12" className="fill-accent" />
                             <path
                               d="M-5 0l3.5 3.5L5.5 -4"
-                              className="fill-none stroke-on-brand"
+                              className="fill-none stroke-on-accent"
                               strokeWidth="2.5"
                               strokeLinecap="round"
                               strokeLinejoin="round"
@@ -278,17 +282,31 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         </>
                       )}
 
+                      {canPick && (
+                        <rect
+                          x={x + 1}
+                          y={row.y + 1}
+                          width={W - 2}
+                          height={H - 2}
+                          rx="5"
+                          className="fill-none stroke-accent opacity-0 group-focus-visible:opacity-100"
+                          strokeWidth="2.5"
+                        />
+                      )}
+
                       <text
                         x={x + W / 2}
                         y={labelY}
                         textAnchor="middle"
-                        fontSize="11"
-                        fontWeight="700"
-                        className={
-                          isSelected || space.mine
-                            ? "fill-brand"
-                            : LABEL_FILL[space.status]
-                        }
+                        fontSize="13"
+                        fontWeight="600"
+                        className={`font-display ${
+                          isSelected
+                            ? "fill-accent"
+                            : space.mine
+                              ? "fill-bay-mine"
+                              : LABEL_FILL[space.status]
+                        }`}
                       >
                         {space.id}
                       </text>
@@ -309,8 +327,8 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                 "--route-len": line.length,
                 animation: "draw-route 0.7s ease-out both",
               }}
-              className="fill-none stroke-accent/25"
-              strokeWidth="10"
+              className="fill-none stroke-accent/20"
+              strokeWidth="12"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -323,7 +341,7 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                 animation: "draw-route 0.7s ease-out both",
               }}
               className="fill-none stroke-accent"
-              strokeWidth="3"
+              strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
             />

@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { LuSend } from "react-icons/lu";
 import PageHeader from "../components/layout/PageHeader";
-import Card from "../components/ui/Card";
 import ChatMessage from "../components/ai/ChatMessage";
 import { useParking } from "../context/ParkingContext";
 import { useAuth } from "../context/AuthContext";
@@ -57,12 +56,18 @@ export default function AiTools() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <PageHeader title={t("bot.title")} subtitle={t("bot.subtitle")} />
 
-      <Card className="flex h-[70vh] flex-col p-0">
+      <section
+        aria-label={t("bot.title")}
+        className="flex h-[min(72svh,760px)] min-h-[440px] flex-col overflow-hidden rounded-[10px] border border-line bg-surface"
+      >
         {/* messages */}
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-5">
+        <div
+          aria-live="polite"
+          className="flex flex-1 flex-col gap-5 overflow-y-auto p-4 sm:p-6"
+        >
           <ChatMessage message={{ from: "bot", text: t("bot.greeting") }} />
           {messages.map((m) => (
             <ChatMessage key={m.id} message={m} onAction={handleAction} />
@@ -71,14 +76,14 @@ export default function AiTools() {
         </div>
 
         {/* suggestions + input */}
-        <div className="flex flex-col gap-3 border-t border-line p-4 sm:p-5">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-3 border-t border-line p-4 sm:px-6">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)]">
             {SUGGESTIONS.map((k) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => send(t(`bot.suggestions.${k}`))}
-                className="rounded-full border border-line bg-soft px-3 py-1 text-xs text-fg transition hover:border-brand hover:text-brand"
+                className="min-h-9 shrink-0 rounded-full border border-line px-3.5 text-sm whitespace-nowrap text-fg transition-colors hover:border-brand hover:text-brand"
               >
                 {t(`bot.suggestions.${k}`)}
               </button>
@@ -90,19 +95,20 @@ export default function AiTools() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={t("bot.placeholder")}
-              className="min-w-0 flex-1 rounded-xl border border-line bg-page px-4 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted focus:border-brand"
+              aria-label={t("bot.placeholder")}
+              className="field min-h-12 flex-1 bg-page"
             />
             <button
               type="submit"
               disabled={!input.trim()}
-              className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-on-brand transition hover:brightness-110 active:scale-95 disabled:opacity-50"
+              className="btn btn-primary min-h-12"
             >
-              <LuSend />
-              <span className="hidden sm:inline">{t("bot.send")}</span>
+              <LuSend aria-hidden="true" />
+              <span className="max-sm:sr-only">{t("bot.send")}</span>
             </button>
           </form>
         </div>
-      </Card>
-    </div>
+      </section>
+    </>
   );
 }

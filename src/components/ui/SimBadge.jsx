@@ -8,9 +8,9 @@ export default function SimBadge({ label, title, className = "" }) {
   return (
     <span
       title={title}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md border border-dashed border-muted/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-dashed border-muted/50 px-1.5 text-xs leading-5 font-medium text-muted ${className}`}
     >
-      <LuFlaskConical className="size-3" />
+      <LuFlaskConical aria-hidden="true" className="size-3" />
       {label ?? t("sim.badge")}
     </span>
   );

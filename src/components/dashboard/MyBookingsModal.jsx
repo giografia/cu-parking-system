@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  LuX,
-  LuClock,
-  LuCar,
-  LuWallet,
-  LuCalendarPlus,
-  LuNavigation,
-} from "react-icons/lu";
+import { LuX, LuNavigation } from "react-icons/lu";
 import Pill from "../ui/Pill";
+import Plate from "../ui/Plate";
+import Modal, { ModalHeader } from "../ui/Modal";
 import { useParking } from "../../context/ParkingContext";
 import { SPACES } from "../../data/spaces";
 import { calcFee, formatPrice, timeToMinutes } from "../../lib/tariff";
@@ -39,18 +34,13 @@ function duration(from, to, t) {
     .join(" ");
 }
 
-function Detail({ icon: Icon, label, children }) {
+function Detail({ label, children }) {
   return (
-    <div className="flex items-start gap-2">
-      <Icon
-        aria-hidden="true"
-        size={16}
-        className="mt-0.5 shrink-0 text-muted"
-      />
-      <div className="min-w-0">
-        <p className="text-xs text-muted">{label}</p>
-        <p className="truncate font-semibold text-fg">{children}</p>
-      </div>
+    <div className="min-w-0">
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className="mt-0.5 truncate font-medium text-fg tabular">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -92,144 +82,123 @@ export default function MyBookingsModal() {
   }
 
   return (
-    <div
-      onMouseDown={closeBookings}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+    <Modal
+      onClose={closeBookings}
+      labelledBy="my-bookings-title"
+      className="max-w-lg"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="my-bookings-title"
-        onMouseDown={(e) => e.stopPropagation()} //clicks inside dont close it
-        className="animate-fade-up flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl border border-line bg-surface shadow-xl"
-      >
-        {/*header */}
-        <div className="flex items-start justify-between gap-4 p-5">
-          <div>
-            <h2 id="my-bookings-title" className="text-lg font-bold text-fg">
-              {t("myBookings.title")}
-            </h2>
-            <p className="text-sm text-muted">
-              {t("myBookings.subtitle", { count: list.length })}
-            </p>
-          </div>
-          <button
-            onClick={closeBookings}
-            aria-label={t("myBookings.close")}
-            className="rounded-lg p-1.5 text-muted transition hover:bg-soft hover:text-fg"
-          >
-            <LuX size={20} />
-          </button>
-        </div>
+      <ModalHeader
+        id="my-bookings-title"
+        title={t("myBookings.title")}
+        subtitle={t("myBookings.subtitle", { count: list.length })}
+        onClose={closeBookings}
+        closeLabel={t("myBookings.close")}
+      />
 
-        {/*list */}
-        <div className="overflow-y-auto px-5 pb-5">
-          {list.length === 0 ? (
-            <p className="rounded-xl bg-soft p-4 text-sm text-muted">
-              {t("myBookings.empty")}
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {list.map((b) => {
-                const status = statusOf(b, now);
-                const lotId = SPACES.find((s) => s.id === b.spaceId)?.lotId;
-                const fee = isVipSpace(b.spaceId)
-                  ? t("myBookings.vipFree")
-                  : formatPrice(calcFee(b.from, b.to));
-                const bookedAt = new Date(b.createdAt).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: false,
-                });
+      <div className="overflow-y-auto px-6 pt-5 pb-6">
+        {list.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-line p-5 text-muted">
+            {t("myBookings.empty")}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {list.map((b) => {
+              const status = statusOf(b, now);
+              const lotId = SPACES.find((s) => s.id === b.spaceId)?.lotId;
+              const fee = isVipSpace(b.spaceId)
+                ? t("myBookings.vipFree")
+                : formatPrice(calcFee(b.from, b.to));
+              const bookedAt = new Date(b.createdAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              });
 
-                return (
-                  <li
-                    key={b.id}
-                    className={`rounded-xl border border-line bg-soft p-4 ${
-                      status === "ended" ? "opacity-60" : ""
-                    }`}
-                  >
-                    <div className="mb-3 flex items-center gap-2">
-                      <span className="text-lg font-bold text-fg">
-                        {b.spaceId}
-                      </span>
+              return (
+                <li
+                  key={b.id}
+                  className={`rounded-lg border border-line p-4 ${
+                    status === "ended" ? "opacity-60" : ""
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-display text-[36px] leading-none font-semibold">
+                      {b.spaceId}
+                    </span>
+                    <span className="flex flex-col gap-1">
                       <span className="text-sm text-muted">
                         {t("spaces.lot", { id: lotId })}
                       </span>
-                      <span className="ml-auto">
-                        <Pill variant={STATUS_VARIANT[status]}>
-                          {t(`myBookings.status.${status}`)}
-                        </Pill>
+                      <Plate plate={b.plate} />
+                    </span>
+                    <span className="ml-auto self-start">
+                      <Pill variant={STATUS_VARIANT[status]}>
+                        {t(`myBookings.status.${status}`)}
+                      </Pill>
+                    </span>
+                  </div>
+
+                  <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 text-[15px] sm:grid-cols-[1.2fr_1fr_1fr]">
+                    <Detail label={t("myBookings.time")}>
+                      {b.from}–{b.to}{" "}
+                      <span className="text-muted">
+                        ({duration(b.from, b.to, t)})
                       </span>
-                    </div>
+                    </Detail>
+                    <Detail label={t("myBookings.fee")}>{fee}</Detail>
+                    <Detail label={t("myBookings.bookedAt")}>{bookedAt}</Detail>
+                  </dl>
 
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      <Detail icon={LuClock} label={t("myBookings.time")}>
-                        {b.from} – {b.to} · {duration(b.from, b.to, t)}
-                      </Detail>
-                      <Detail icon={LuCar} label={t("myBookings.plate")}>
-                        {b.plate ?? "—"}
-                      </Detail>
-                      <Detail icon={LuWallet} label={t("myBookings.fee")}>
-                        {fee}
-                      </Detail>
-                      <Detail
-                        icon={LuCalendarPlus}
-                        label={t("myBookings.bookedAt")}
+                  {status !== "ended" && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        onClick={() => showOnMap(b)}
+                        className="flex min-h-10 items-center gap-1.5 rounded-md text-[15px] font-semibold text-brand hover:underline"
                       >
-                        {bookedAt}
-                      </Detail>
-                    </div>
+                        <LuNavigation aria-hidden="true" size={15} />
+                        {t("myBookings.showOnMap")}
+                      </button>
 
-                    {status !== "ended" && (
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                        <button
-                          onClick={() => showOnMap(b)}
-                          className="flex items-center gap-1.5 text-sm font-semibold text-accent transition hover:opacity-80"
-                        >
-                          <LuNavigation size={15} /> {t("myBookings.showOnMap")}
-                        </button>
-
-                        {/*only bookings that haven't started can be cancelled */}
-                        {status === "upcoming" &&
-                          (confirmId === b.id ? (
-                            <div className="flex items-center gap-2 text-sm">
-                              <span className="text-muted">
-                                {t("myBookings.cancelConfirm")}
-                              </span>
-                              <button
-                                onClick={() => setConfirmId(null)}
-                                className="rounded-lg px-2 py-1 font-semibold text-muted transition hover:bg-surface hover:text-fg"
-                              >
-                                {t("myBookings.cancelKeep")}
-                              </button>
-                              <button
-                                onClick={() => {
-                                  cancelBooking(b.id);
-                                  setConfirmId(null);
-                                }}
-                                className="rounded-lg bg-danger px-2 py-1 font-semibold text-white transition hover:opacity-90"
-                              >
-                                {t("myBookings.cancelYes")}
-                              </button>
-                            </div>
-                          ) : (
+                      {/*only bookings that haven't started can be cancelled */}
+                      {status === "upcoming" &&
+                        (confirmId === b.id ? (
+                          <div className="flex items-center gap-2 text-sm">
+                            <span className="text-muted">
+                              {t("myBookings.cancelConfirm")}
+                            </span>
                             <button
-                              onClick={() => setConfirmId(b.id)}
-                              className="flex items-center gap-1.5 text-sm font-semibold text-danger transition hover:opacity-80"
+                              onClick={() => setConfirmId(null)}
+                              className="min-h-9 rounded-md px-2.5 font-semibold text-muted hover:bg-page hover:text-fg"
                             >
-                              <LuX size={15} /> {t("myBookings.cancel")}
+                              {t("myBookings.cancelKeep")}
                             </button>
-                          ))}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                            <button
+                              onClick={() => {
+                                cancelBooking(b.id);
+                                setConfirmId(null);
+                              }}
+                              className="min-h-9 rounded-md bg-danger px-3 font-semibold text-white hover:opacity-90"
+                            >
+                              {t("myBookings.cancelYes")}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmId(b.id)}
+                            className="flex min-h-10 items-center gap-1.5 rounded-md text-[15px] font-semibold text-danger hover:underline"
+                          >
+                            <LuX aria-hidden="true" size={15} />
+                            {t("myBookings.cancel")}
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 }

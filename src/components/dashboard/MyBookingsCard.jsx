@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { LuClock } from "react-icons/lu";
+import { Link } from "react-router-dom";
 import Card from "../ui/Card";
+import Plate from "../ui/Plate";
 import { useParking } from "../../context/ParkingContext";
 
-export default function MyBookingsCard({ className = "" }) {
+export default function MyBookingsCard() {
   const { t } = useTranslation();
-  const { myActiveBookings, openBookings } = useParking(); //was activeBookings (everyone's)
+  const { myActiveBookings, openBookings } = useParking();
 
   //earliest first
   const sorted = [...myActiveBookings].sort((a, b) =>
@@ -13,42 +14,45 @@ export default function MyBookingsCard({ className = "" }) {
   );
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={t("myBookings.open")}
-      onClick={openBookings}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openBookings();
-        }
-      }}
-      className={`group cursor-pointer rounded-2xl transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 ${className}`}
+    <Card
+      title={t("dashboard.myBookings")}
+      action={
+        <button
+          type="button"
+          onClick={openBookings}
+          className="min-h-9 rounded-md px-2 text-sm font-semibold text-brand hover:underline"
+        >
+          {t("dashboard.manageBookings")}
+        </button>
+      }
     >
-      <Card
-        title={t("dashboard.myBookings")}
-        className="h-full transition group-hover:border-brand"
-      >
-        {sorted.length === 0 ? (
-          <p className="text-sm text-muted">{t("dashboard.noBookings")}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {sorted.map((b) => (
-              <li
-                key={b.id}
-                className="flex items-center justify-between rounded-[10px] bg-soft p-3"
-              >
-                <span className="text-base font-bold">{b.spaceId}</span>
-                <span className="flex items-center gap-1.5 text-sm text-muted">
-                  <LuClock className="size-4" />
-                  {b.from} – {b.to}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-    </div>
+      {sorted.length === 0 ? (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-muted">{t("dashboard.noBookings")}</p>
+          <Link to="/spaces" className="btn btn-quiet">
+            {t("dashboard.findSpace")}
+          </Link>
+        </div>
+      ) : (
+        <ul className="-my-1 flex flex-col">
+          {sorted.map((b) => (
+            <li
+              key={b.id}
+              className="flex items-center gap-4 border-b border-line py-3 last:border-b-0"
+            >
+              <span className="w-14 font-display text-[30px] leading-none font-semibold">
+                {b.spaceId}
+              </span>
+              <span className="text-[15px] font-medium tabular">
+                {b.from}–{b.to}
+              </span>
+              <span className="ml-auto">
+                <Plate plate={b.plate} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
