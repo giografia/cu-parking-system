@@ -24,6 +24,7 @@ const todayStr = () => new Date().toLocaleDateString("en-CA");
 function isActive(booking, now) {
   return (
     booking.date === todayStr() &&
+    !booking.leftAt &&
     timeToMinutes(booking.to) > timeToMinutes(now)
   );
 }
@@ -38,6 +39,7 @@ const toBooking = (r) => ({
   plate: r.plate, //missing in booked_slots (no plates there)
   userId: r.user_id, //missing in booked_slots
   createdAt: r.created_at,
+  leftAt: r.left_at, //"HH:MM" once the car has left
 });
 
 const toLogRow = (r) => ({
@@ -95,7 +97,9 @@ export function ParkingProvider({ children }) {
         supabase.from("booked_slots").select("*"),
         supabase.from("space_events").select("*"),
         userId ? supabase.from("bookings").select("*") : { data: [] },
-        userId ? logQuery : { data: [] },
+        userId
+          ? logQuery.order("created_at", { ascending: false }) //replayLog needs newest first
+          : { data: [] },
       ]);
       if (ignore) return;
 
@@ -144,6 +148,12 @@ export function ParkingProvider({ children }) {
     [isAdmin, bookings, slots, now],
   );
 
+  //what the gate checks: today's bookings whose car hasn't left yet
+  const gateBookings = useMemo(
+    () => bookings.filter((b) => b.date === todayStr() && !b.leftAt),
+    [bookings],
+  );
+
   //only the logged in user's bookings (guest -> none)
   const myBookings = useMemo(
     () => (userId ? bookings.filter((b) => b.userId === userId) : []),
@@ -190,11 +200,15 @@ export function ParkingProvider({ children }) {
     return SPACES.map((s) => {
       if (lastEvent[s.id] === "entry")
         return { ...s, status: "occupied", mine: false };
-      if (lastEvent[s.id] === "exit")
-        return { ...s, status: "free", mine: false };
       const booking = bookingBySpace.get(s.id);
       if (booking)
         return { ...s, status: "booked", mine: myIds.has(booking.id) };
+      if (lastEvent[s.id] === "exit")
+        return {
+          ...s,
+          status: s.status === "vip" ? "vip" : "free",
+          mine: false,
+        };
       return s;
     });
   }, [activeBookings, lastEvent, myBookings]);
@@ -259,6 +273,21 @@ export function ParkingProvider({ children }) {
     notify();
   }
 
+  //the car left: close its booking, so the space is free for others
+  async function endBooking(id, time) {
+    const { error } = await supabase
+      .from("bookings")
+      .update({ left_at: time })
+      .eq("id", id);
+    if (error) return console.error(error);
+
+    setBookings((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, leftAt: time } : b)),
+    );
+    setSlots((prev) => prev.filter((b) => b.id !== id));
+    notify();
+  }
+
   //used by the search: open the space's lot, and select it if it's free
   function focusSpace(space) {
     setLotId(space.lotId);
@@ -280,6 +309,8 @@ export function ParkingProvider({ children }) {
     myActiveBookings,
     bookSpace,
     cancelBooking,
+    gateBookings,
+    endBooking,
     bookingsOpen,
     openBookings,
     closeBookings,

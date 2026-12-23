@@ -119,7 +119,10 @@
     "released": "Released",
     "releasedAuto": "Auto-released · {{risk}}% risk",
     "releasedManual": "Probability of being late - {{risk}}%",
-    "openFull": "Open full log"
+    "openFull": "Open full log",
+    "prepaid": "Paid with booking",
+    "vip": "VIP · free",
+    "overstay": "Overstayed {{minutes}} min · {{amount}}"
   },
   "payment": {
     "title": "Payment",
@@ -199,7 +202,13 @@
     },
     "rows_one": "{{count}} row",
     "rows_other": "{{count}} rows",
-    "filter": "Show events"
+    "filter": "Show events",
+    "receipt": {
+      "paid": "To pay: {{amount}}",
+      "prepaid": "Already paid with the booking. Nothing to pay.",
+      "vip": "VIP. Nothing to pay.",
+      "overstay": "Left {{duration}} after the booking ended. To pay: {{amount}}"
+    }
   },
   "tariffsPage": {
     "title": "Tariffs",

@@ -13,6 +13,9 @@ const NOTE_VARIANT = {
   walkIn: "neutral",
   denied: "occupied",
   released: "neutral",
+  prepaid: "neutral",
+  vip: "vip",
+  overstay: "booked",
 };
 
 const EVENT_ICON = {
@@ -24,6 +27,11 @@ const EVENT_ICON = {
 function noteText(note, t) {
   if (note.type === "paid")
     return t("log.paid", { amount: formatPrice(note.amount) });
+  if (note.type === "overstay")
+    return t("log.overstay", {
+      minutes: note.minutes,
+      amount: formatPrice(note.amount),
+    });
   if (note.type === "released")
     return t(note.auto ? "log.releasedAuto" : "log.releasedManual", {
       risk: note.risk,

@@ -61,7 +61,7 @@ export default function AiTools() {
 
       <section
         aria-label={t("bot.title")}
-        className="flex h-[min(72svh,760px)] min-h-[440px] flex-col overflow-hidden rounded-[10px] border border-line bg-surface"
+        className="flex h-[min(72svh,760px)] min-h-110 flex-col overflow-hidden rounded-[10px] border border-line bg-surface"
       >
         {/* messages */}
         <div

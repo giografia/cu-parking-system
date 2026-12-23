@@ -21,7 +21,7 @@ export default function Modal({
   return (
     <div
       onMouseDown={() => onClose?.()}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0d1117]/55 sm:items-center sm:p-4"
+      className="fixed backdrop-blur-sm inset-0 z-50 flex items-end justify-center bg-[#0d1117]/55 sm:items-center sm:p-4"
     >
       <div
         ref={panelRef}
@@ -30,7 +30,7 @@ export default function Modal({
         aria-labelledby={labelledBy}
         tabIndex={-1}
         onMouseDown={(e) => e.stopPropagation()} //clicks inside don't close it
-        className={`flex max-h-[92svh] w-full animate-pop flex-col overflow-hidden rounded-t-[14px] border border-line bg-surface text-fg shadow-[0_24px_64px_-16px_rgb(0_0_0/0.45)] outline-none sm:rounded-[12px] ${className}`}
+        className={`flex max-h-[92svh] w-full animate-pop flex-col overflow-hidden rounded-t-[14px] border border-line bg-surface text-fg shadow-[0_24px_64px_-16px_rgb(0_0_0/0.45)] outline-none sm:rounded-xl ${className}`}
       >
         {children}
       </div>

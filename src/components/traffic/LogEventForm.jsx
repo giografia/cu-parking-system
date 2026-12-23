@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import Card from "../ui/Card";
 import { useParking } from "../../context/ParkingContext";
 import { LOTS } from "../../data/lots";
-import { calcFee, timeToMinutes, formatDuration } from "../../lib/tariff";
+import { timeToMinutes, formatDuration, formatPrice } from "../../lib/tariff";
 import { arrivalNote, isOpenAt, nowTime } from "../../lib/traffic";
 import { LuFlaskConical } from "react-icons/lu";
 import Plate from "../ui/Plate";
@@ -12,6 +12,8 @@ import { decide, gateFacts } from "../../lib/rules";
 import { suggestSpace } from "../../lib/optimize";
 import PlateScanner from "./PlateScanner";
 import { predictStay } from "../../lib/stayModel";
+import { exitNote } from "../../lib/exitFee";
+import SimBadge from "../ui/SimBadge";
 
 //Manually logging a vehicle in simulation, this will be done by a camera that monitors plate numbers on the gate in real life.
 const field = "field";
@@ -19,7 +21,13 @@ const label = "field-label";
 
 export default function LogEventForm() {
   const { t } = useTranslation();
-  const { spaces, bookings, parked, addLogEntry } = useParking();
+  const {
+    spaces,
+    gateBookings: bookings,
+    parked,
+    addLogEntry,
+    endBooking,
+  } = useParking();
 
   const [event, setEvent] = useState("entry");
   const [plate, setPlate] = useState("");
@@ -28,6 +36,7 @@ export default function LogEventForm() {
   const [time, setTime] = useState(nowTime);
   const [error, setError] = useState("");
   const [decision, setDecision] = useState(null);
+  const [receipt, setReceipt] = useState(null); //what the leaving car pays
 
   const parkedPlates = Object.keys(parked);
 
@@ -35,6 +44,7 @@ export default function LogEventForm() {
     setEvent(next);
     setError("");
     setDecision(null);
+    setReceipt(null);
   }
 
   function handleSubmit(e) {
@@ -108,13 +118,29 @@ export default function LogEventForm() {
       if (timeToMinutes(time) <= timeToMinutes(car.time))
         return setError(t("traffic.errors.beforeEntry", { time: car.time }));
 
+      //the booking this car came in with (none = walk-in)
+      const booking = bookings.find(
+        (b) =>
+          b.plate === carPlate &&
+          b.spaceId === car.spaceId &&
+          timeToMinutes(b.to) > timeToMinutes(car.time),
+      );
+      const note = exitNote({
+        plate: carPlate,
+        entry: car.time,
+        exit: time,
+        booking,
+      });
+
+      if (booking) endBooking(booking.id, time); //frees the space
       addLogEntry({
         plate: carPlate,
         spaceId: car.spaceId,
         event: "exit",
         time,
-        note: { type: "paid", amount: calcFee(car.time, time) },
+        note,
       });
+      setReceipt({ plate: carPlate, note });
       setCarPlate("");
     }
 
@@ -269,6 +295,28 @@ export default function LogEventForm() {
                 })}
               </p>
             )}
+          </div>
+        )}
+
+        {receipt && (
+          <div
+            role="status"
+            className={`rounded-lg border-l-4 p-3.5 text-sm ${
+              receipt.note.type === "overstay"
+                ? "border-book-fg bg-book-bg text-book-fg"
+                : "border-free-fg bg-free-bg text-free-fg"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Plate plate={receipt.plate} />
+              {receipt.note.amount > 0 && <SimBadge />}
+            </div>
+            <p className="mt-2 font-semibold">
+              {t(`traffic.receipt.${receipt.note.type}`, {
+                duration: formatDuration(receipt.note.minutes ?? 0, t),
+                amount: formatPrice(receipt.note.amount ?? 0),
+              })}
+            </p>
           </div>
         )}
 

@@ -15,6 +15,7 @@ const isVipSpace = (id) => SPACES.find((s) => s.id === id)?.status === "vip";
 
 //"HH:MM" strings compare correctly as text
 function statusOf(b, now) {
+  if (b.leftAt) return "ended";
   if (now < b.from) return "upcoming";
   if (now < b.to) return "active";
   return "ended";
