@@ -22,7 +22,7 @@ export function candidates({
 
   return spaces.filter((s) => {
     if (s.status === "occupied") return false;
-    if (s.status === "booked" && !s.mine) return false; //demo bookings have no times
+    if (s.status === "booked") return false; //kept for its booking
     const vipSpace = SPACES.find((b) => b.id === s.id)?.status === "vip";
     if (vipSpace && !vipPlate) return false;
     //no booking on this space may overlap our stay

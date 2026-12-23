@@ -196,23 +196,25 @@ export function ParkingProvider({ children }) {
   //SPACES
   //demo data -> active bookings on top -> traffic on top of that
   const spaces = useMemo(() => {
-    const myIds = new Set(myBookings.map((b) => b.id));
-    const bookingBySpace = new Map(activeBookings.map((b) => [b.spaceId, b]));
-    return SPACES.map((s) => {
+    const booked = new Set(activeBookings.map((b) => b.spaceId));
+    const mine = new Set(myActiveBookings.map((b) => b.spaceId));
+    return SPACES.map((base) => {
+      const s = { ...base, vip: base.status === "vip" }; //stays true while it's booked
       if (lastEvent[s.id] === "entry")
         return { ...s, status: "occupied", mine: false };
-      const booking = bookingBySpace.get(s.id);
-      if (booking)
-        return { ...s, status: "booked", mine: myIds.has(booking.id) };
-      if (lastEvent[s.id] === "exit")
+      //bookable: we know the booked times, so the rest of the day can be booked
+      if (booked.has(s.id))
         return {
           ...s,
-          status: s.status === "vip" ? "vip" : "free",
-          mine: false,
+          status: "booked",
+          mine: mine.has(s.id),
+          bookable: true,
         };
+      if (lastEvent[s.id] === "exit")
+        return { ...s, status: s.vip ? "vip" : "free", mine: false };
       return s;
     });
-  }, [activeBookings, lastEvent, myBookings]);
+  }, [activeBookings, lastEvent, myActiveBookings]);
 
   //tell other open browsers to reload (the sender doesn't get its own message)
   function notify() {
@@ -289,6 +291,21 @@ export function ParkingProvider({ children }) {
     notify();
   }
 
+  //the booked space is still taken: the gate moves the booking to another one
+  async function moveBooking(id, spaceId) {
+    const { error } = await supabase
+      .from("bookings")
+      .update({ space_id: spaceId })
+      .eq("id", id);
+    if (error) return console.error(error);
+
+    const move = (list) =>
+      list.map((b) => (b.id === id ? { ...b, spaceId } : b));
+    setBookings(move);
+    setSlots(move);
+    notify();
+  }
+
   //used by the search: open the space's lot, and select it if it's free
   function focusSpace(space) {
     setLotId(space.lotId);
@@ -312,6 +329,7 @@ export function ParkingProvider({ children }) {
     cancelBooking,
     gateBookings,
     endBooking,
+    moveBooking,
     bookingsOpen,
     openBookings,
     closeBookings,

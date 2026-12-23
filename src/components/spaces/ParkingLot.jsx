@@ -13,14 +13,16 @@ const LABEL_FILL = {
 
 function bayClass(space, isSelected) {
   if (isSelected) return "fill-accent/25";
-  if (space.mine) return "fill-bay-mine/25";
+  if (space.mine)
+    return "fill-bay-mine/25 transition-colors duration-150 group-hover:fill-bay-mine/45";
   if (space.status === "free") {
     return "fill-bay-free/25 transition-colors duration-150 group-hover:fill-bay-free/45";
   }
   if (space.status === "vip") {
     return "fill-bay-vip/20 transition-colors duration-150 group-hover:fill-bay-vip/40";
   }
-  if (space.status === "booked") return "fill-bay-booked/10";
+  if (space.status === "booked")
+    return "fill-bay-booked/10 transition-colors duration-150 group-hover:fill-bay-booked/30";
   return "fill-transparent";
 }
 
@@ -141,7 +143,9 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                 {row.spaces.map((space, i) => {
                   const x = x0 + i * W;
                   const isFree = space.status === "free";
-                  const canPick = isFree || space.status === "vip";
+                  //booked spaces can be picked too, for another time
+                  const canPick =
+                    isFree || space.status === "vip" || space.bookable;
                   const isSelected = space.id === selectedId;
                   //number sits in the aisle, just outside the bay
                   const labelY = row.opensDown ? row.y + H + 15 : row.y - 7;
@@ -180,31 +184,33 @@ export default function ParkingLot({ lot, spaces, selectedId, onPick, label }) {
                         />
                       )}
 
-                      {space.status === "booked" && !space.mine && (
-                        <>
-                          <rect
-                            x={x + 8}
-                            y={row.y + 8}
-                            width={W - 16}
-                            height={H - 16}
-                            rx="4"
-                            className="fill-none stroke-bay-booked"
-                            strokeWidth="2"
-                            strokeDasharray="5 4"
-                          />
-                          <g
-                            transform={`translate(${x + W / 2} ${row.y + H / 2})`}
-                            className="fill-none stroke-bay-booked"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                          >
-                            <circle r="9" />
-                            <path d="M0 -4v4l3 2" />
-                          </g>
-                        </>
-                      )}
+                      {space.status === "booked" &&
+                        !space.mine &&
+                        !isSelected && (
+                          <>
+                            <rect
+                              x={x + 8}
+                              y={row.y + 8}
+                              width={W - 16}
+                              height={H - 16}
+                              rx="4"
+                              className="fill-none stroke-bay-booked"
+                              strokeWidth="2"
+                              strokeDasharray="5 4"
+                            />
+                            <g
+                              transform={`translate(${x + W / 2} ${row.y + H / 2})`}
+                              className="fill-none stroke-bay-booked"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                            >
+                              <circle r="9" />
+                              <path d="M0 -4v4l3 2" />
+                            </g>
+                          </>
+                        )}
 
-                      {space.mine && (
+                      {space.mine && !isSelected && (
                         <>
                           <rect
                             x={x + 8}

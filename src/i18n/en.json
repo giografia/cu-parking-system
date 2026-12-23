@@ -64,7 +64,7 @@
     "subtitle": "Pick a free space to reserve it",
     "lot": "Lot {{id}}",
     "bookTitle": "Book a space",
-    "pickHint": "Select a free space on the map to start a booking.",
+    "pickHint": "Select a space on the map. Yellow ones are booked for part of the day, but you can book the free hours.",
     "space": "Space",
     "from": "From",
     "to": "To",
@@ -78,6 +78,8 @@
       "mine": "My booking",
       "vip": "VIP"
     },
+    "taken": "Already booked: {{times}}. Pick another time.",
+    "fullToday": "This space is booked for the rest of the day.",
     "closedToday": "Booking is closed for today. Parking opens at 08:00.",
     "vipNote": "VIP space: only plates on the VIP list can book it.",
     "vipFree": "Free (VIP)",
@@ -135,8 +137,7 @@
       "expiryPast": "This card has expired",
       "cvc": "CVC must be 3 digits"
     },
-    "plate": "License plate",
-    "fillTest": "Fill in a test card"
+    "plate": "License plate"
   },
   "units": {
     "h": "{{count}} h",
@@ -174,6 +175,7 @@
       "walkIn": "Gate: allowed (walk-in)",
       "deny": "Gate: denied"
     },
+    "moved": "{{from}} is still taken, so the booking moved to {{to}}.",
     "predictedStay": "Predicted stay ≈ {{duration}} · {{count}} similar visits",
     "selectSpace": "Auto (best space)",
     "scan": {

@@ -12,7 +12,7 @@ import { decide, gateFacts } from "../../lib/rules";
 import { suggestSpace } from "../../lib/optimize";
 import PlateScanner from "./PlateScanner";
 import { predictStay } from "../../lib/stayModel";
-import { exitNote } from "../../lib/exitFee";
+import { exitNote, joinBookings } from "../../lib/exitFee";
 import SimBadge from "../ui/SimBadge";
 
 //Manually logging a vehicle in simulation, this will be done by a camera that monitors plate numbers on the gate in real life.
@@ -27,6 +27,7 @@ export default function LogEventForm() {
     parked,
     addLogEntry,
     endBooking,
+    moveBooking,
   } = useParking();
 
   const [event, setEvent] = useState("entry");
@@ -60,10 +61,22 @@ export default function LogEventForm() {
 
       //a car with a booking goes to its booked space;
       //otherwise Optimization picks the best one (like a real gate)
-      const myBooking = bookings.find(
-        (b) =>
-          b.plate === cleanPlate && timeToMinutes(b.to) > timeToMinutes(time),
-      );
+      const myBooking = bookings
+        .filter((b) => b.plate === cleanPlate && b.to > time)
+        .sort((a, b) => a.from.localeCompare(b.from))[0]; //the next one
+
+      //came early or the last driver is overstaying: is the booked space taken?
+      const isTaken =
+        myBooking &&
+        (spaces.find((s) => s.id === myBooking.spaceId)?.status ===
+          "occupied" ||
+          bookings.some(
+            (b) =>
+              b.spaceId === myBooking.spaceId &&
+              b.plate !== cleanPlate &&
+              b.from < myBooking.to &&
+              b.to > time,
+          ));
 
       //Machine learning: k-NN predicts how long a walk-in will stay
       const rain = localStorage.getItem("cu-rain") === "1";
@@ -73,7 +86,7 @@ export default function LogEventForm() {
 
       let chosen = spaceId;
       if (!chosen) {
-        if (myBooking) {
+        if (myBooking && !isTaken) {
           chosen = myBooking.spaceId;
         } else {
           const best = suggestSpace({
@@ -81,22 +94,40 @@ export default function LogEventForm() {
             time,
             spaces,
             bookings,
-            stay: prediction.minutes,
+            //a booked car stays until its booking ends
+            stay: myBooking
+              ? timeToMinutes(myBooking.to) - timeToMinutes(time)
+              : prediction.minutes,
           });
           if (!best) return setError(t("traffic.errors.noSpace"));
           chosen = best.space.id;
         }
       }
 
+      //the booking moves to the new space together with the car
+      const movedFrom = isTaken && !spaceId ? myBooking.spaceId : null;
+      const gateList = movedFrom
+        ? bookings.map((b) =>
+            b.id === myBooking.id ? { ...b, spaceId: chosen } : b,
+          )
+        : bookings;
+      if (movedFrom) moveBooking(myBooking.id, chosen);
+
       //Knowledge: the KB decides allow / walk-in / deny
       const result = decide(
-        gateFacts({ plate: cleanPlate, spaceId: chosen, time, bookings }),
+        gateFacts({
+          plate: cleanPlate,
+          spaceId: chosen,
+          time,
+          bookings: gateList,
+        }),
       );
       setDecision({
         ...result,
         plate: cleanPlate,
         space: chosen,
         stay: prediction,
+        movedFrom,
       });
       addLogEntry({
         plate: cleanPlate,
@@ -108,7 +139,7 @@ export default function LogEventForm() {
             ? { type: "denied", rule: result.rule }
             : result.verdict === "walkIn"
               ? { type: "walkIn" }
-              : arrivalNote(bookings, chosen, time, cleanPlate),
+              : arrivalNote(gateList, chosen, time, cleanPlate),
       });
       setPlate("");
       setSpaceId("");
@@ -118,22 +149,20 @@ export default function LogEventForm() {
       if (timeToMinutes(time) <= timeToMinutes(car.time))
         return setError(t("traffic.errors.beforeEntry", { time: car.time }));
 
-      //the booking this car came in with (none = walk-in)
-      const booking = bookings.find(
+      //the booking(s) this car came in with (none = walk-in)
+      const used = bookings.filter(
         (b) =>
-          b.plate === carPlate &&
-          b.spaceId === car.spaceId &&
-          timeToMinutes(b.to) > timeToMinutes(car.time),
+          b.plate === carPlate && b.spaceId === car.spaceId && b.to > car.time,
       );
       const note = exitNote({
         plate: carPlate,
         entry: car.time,
         exit: time,
-        booking,
+        booking: joinBookings(used),
       });
 
       //frees the space (left before the start -> the booking stays)
-      if (booking && time >= booking.from) endBooking(booking.id, time);
+      used.filter((b) => time >= b.from).forEach((b) => endBooking(b.id, time));
       addLogEntry({
         plate: carPlate,
         spaceId: car.spaceId,
@@ -283,6 +312,14 @@ export default function LogEventForm() {
                 </span>
               )}
             </div>
+            {decision.movedFrom && (
+              <p className="mt-2 font-semibold">
+                {t("traffic.moved", {
+                  from: decision.movedFrom,
+                  to: decision.space,
+                })}
+              </p>
+            )}
             {decision.fired.map((r) => (
               <p key={r.id} className="mt-2">
                 {t(`rules.${r.id}`)}

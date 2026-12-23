@@ -44,7 +44,8 @@ function riskColor(risk) {
 
 export default function LateBookingsCard() {
   const { t } = useTranslation();
-  const { activeBookings, log, now, cancelBooking, addLogEntry } = useParking();
+  const { activeBookings, log, now, parked, cancelBooking, addLogEntry } =
+    useParking();
 
   const [rain, setRain] = useState(
     () => localStorage.getItem("cu-rain") === "1",
@@ -61,6 +62,7 @@ export default function LateBookingsCard() {
   );
 
   // started, but no gate entry for this plate yet
+  // (a car that came hours early is still parked, so it isn't late)
   const late = useMemo(() => {
     const nowMin = timeToMinutes(nowTime());
     const arrived = (b) =>
@@ -73,13 +75,16 @@ export default function LateBookingsCard() {
       );
 
     return activeBookings
-      .filter((b) => timeToMinutes(b.from) <= nowMin && !arrived(b))
+      .filter(
+        (b) =>
+          timeToMinutes(b.from) <= nowMin && !arrived(b) && !parked[b.plate],
+      )
       .map((b) => {
         const minutesLate = nowMin - timeToMinutes(b.from);
         return { ...b, minutesLate, ...noShowRisk(b, minutesLate, rain) };
       })
       .sort((a, b) => b.risk - a.risk);
-  }, [activeBookings, log, now, rain]);
+  }, [activeBookings, log, now, parked, rain]);
 
   // cancels the booking and writes a "released" row to the traffic log
   const release = useCallback(

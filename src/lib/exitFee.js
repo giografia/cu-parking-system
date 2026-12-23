@@ -5,6 +5,18 @@ export const EARLY_GRACE = 10; //minutes you can arrive early for free
 export const OVERSTAY_GRACE = 10; //minutes you can leave late for free
 export const OVERSTAY_RATE = 2; //extra time costs 2x the normal tariff
 
+//the bookings a car used, as one { from, to }
+//(10:00–12:00 + 12:00–14:00 on the same space = 10:00–14:00)
+export function joinBookings(list) {
+  if (list.length === 0) return null;
+  const [first, ...rest] = [...list].sort((a, b) =>
+    a.from.localeCompare(b.from),
+  );
+  let to = first.to;
+  for (const b of rest) if (b.from === to) to = b.to;
+  return { from: first.from, to };
+}
+
 //what a car pays when it leaves -> the note saved in the traffic log
 export function exitNote({ plate, entry, exit, booking }) {
   if (isVipPlate(plate)) return { type: "vip" };
