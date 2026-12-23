@@ -18,9 +18,12 @@ export default function Spaces() {
   const lotSpaces = spaces.filter((s) => s.lotId === lotId);
 
   const selectedSpace = lotSpaces.find((s) => s.id === selectedId);
-  const canBook = ["free", "vip"].includes(selectedSpace?.status);
+  //free, VIP, or booked for only a part of the day
+  const canBook =
+    ["free", "vip"].includes(selectedSpace?.status) ||
+    Boolean(selectedSpace?.bookable);
   const selected = canBook ? selectedId : null;
-  const isVip = canBook && selectedSpace.status === "vip";
+  const isVip = canBook && selectedSpace.vip;
   const { user, loading, openLogin } = useAuth();
 
   //booking needs an account: ask guests to log in (after render, not during it)

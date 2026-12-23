@@ -28,26 +28,38 @@ export default function BookingPanel({
   className = "",
 }) {
   const { t } = useTranslation();
-  const { now, plateHasOverlap } = useParking();
+  const { now, plateHasOverlap, activeBookings } = useParking();
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
   const [plate, setPlate] = useState("");
   const [touched, setTouched] = useState(false); //left the field or pressed Book
 
+  //times this space is already booked today ("HH:MM" compares correctly as text)
+  const taken = activeBookings
+    .filter((b) => b.spaceId === selectedId)
+    .sort((a, b) => a.from.localeCompare(b.from));
+
   //the current half-hour still counts (at 17:41 you can pick 17:30)
   const nowMin = timeToMinutes(now);
-  const fromOptions = TIME_OPTIONS.slice(0, -1).filter(
+  const openTimes = TIME_OPTIONS.slice(0, -1).filter(
     (time) => timeToMinutes(time) > nowMin - 30,
+  );
+  const fromOptions = openTimes.filter(
+    (time) => !taken.some((b) => b.from <= time && time < b.to),
   );
 
   //if the picked time has passed (or nothing picked yet), use the first valid one
   const start = fromOptions.includes(from) ? from : fromOptions[0];
-  const toOptions = TIME_OPTIONS.filter((time) => time > start);
+  //the stay has to end before the next booking starts
+  const next = taken.find((b) => b.from > start);
+  const toOptions = TIME_OPTIONS.filter(
+    (time) => time > start && (!next || time <= next.from),
+  );
   const end = toOptions.includes(to)
     ? to
     : toOptions[Math.min(3, toOptions.length - 1)]; //default: 2 hours
 
-  const isClosed = fromOptions.length === 0; //after 22:30, nothing left today
+  const isClosed = fromOptions.length === 0; //nothing left today
   const fee = isClosed || isVip ? 0 : calcFee(start, end);
 
   const gate = decide({ vipSpace: isVip, vipPlate: isVipPlate(plate) });
@@ -113,7 +125,10 @@ export default function BookingPanel({
           <p className="max-w-[28ch] text-muted">{t("spaces.pickHint")}</p>
         </div>
       ) : isClosed ? (
-        <p className="text-muted">{t("spaces.closedToday")}</p>
+        <p className="text-muted">
+          {/*after 22:30, or booked until closing time */}
+          {t(openTimes.length ? "spaces.fullToday" : "spaces.closedToday")}
+        </p>
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex items-end justify-between gap-3 border-b border-line pb-4">
@@ -135,6 +150,14 @@ export default function BookingPanel({
 
           {isVip && (
             <p className="-mt-2 text-sm text-vip-fg">{t("spaces.vipNote")}</p>
+          )}
+
+          {taken.length > 0 && (
+            <p className="-mb-1 text-sm text-book-fg tabular">
+              {t("spaces.taken", {
+                times: taken.map((b) => `${b.from}–${b.to}`).join(", "),
+              })}
+            </p>
           )}
 
           <div className="flex gap-3">

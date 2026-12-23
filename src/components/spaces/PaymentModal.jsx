@@ -98,19 +98,6 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
     setTouched((prev) => ({ ...prev, [field]: true }));
   }
 
-  //demo helper: fills a valid fake card so the defence goes faster
-  function fillTestCard() {
-    const nextYear = String((new Date().getFullYear() + 1) % 100).padStart(
-      2,
-      "0",
-    );
-    setName("Test User");
-    setCard("4242 4242 4242 4242");
-    setExpiry(`12/${nextYear}`);
-    setCvc("123");
-    setTouched({ name: true }); //so the name field shows its green check too
-  }
-
   function statusOf(field) {
     if (!touched[field] && !complete[field]) return "idle";
     return errors[field] ? "invalid" : "valid";
@@ -173,16 +160,7 @@ export default function PaymentModal({ booking, onConfirm, onClose }) {
 
             <div className="flex items-start gap-2.5 rounded-lg border border-dashed border-book-fg/40 px-3 py-2.5 text-sm text-book-fg">
               <LuFlaskConical aria-hidden="true" className="mt-0.5 shrink-0" />
-              <p>
-                {t("payment.simNote")}{" "}
-                <button
-                  type="button"
-                  onClick={fillTestCard}
-                  className="font-semibold underline underline-offset-2"
-                >
-                  {t("payment.fillTest")}
-                </button>
-              </p>
+              <p>{t("payment.simNote")} </p>
             </div>
 
             <Field
