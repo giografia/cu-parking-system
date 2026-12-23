@@ -77,7 +77,7 @@ export default function AiTools() {
 
         {/* suggestions + input */}
         <div className="flex flex-col gap-3 border-t border-line p-4 sm:px-6">
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)]">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 mask-[linear-gradient(to_right,black_calc(100%-3rem),transparent)]">
             {SUGGESTIONS.map((k) => (
               <button
                 key={k}

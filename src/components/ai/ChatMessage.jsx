@@ -1,11 +1,13 @@
-//the assistant speaks under a small parking-sign avatar
+import { LuBot } from "react-icons/lu";
+
+//small bot avatar next to the assistants messages
 function BotAvatar() {
   return (
     <span
       aria-hidden="true"
-      className="flex size-9 shrink-0 items-center justify-center rounded-[6px] bg-side font-display text-xl leading-none font-bold text-white ring-1 ring-white/30 ring-inset"
+      className="flex size-9 shrink-0 items-center justify-center rounded-[6px] bg-side text-white ring-1 ring-white/30 ring-inset"
     >
-      P
+      <LuBot size={20} />
     </span>
   );
 }

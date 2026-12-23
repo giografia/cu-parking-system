@@ -58,11 +58,12 @@ function lastEventBySpace(events) {
   const last = {};
   events
     .filter((e) => e.event !== "released")
-    .sort(
-      (a, b) =>
-        a.time.localeCompare(b.time) ||
-        (a.createdAt ?? "").localeCompare(b.createdAt ?? ""),
-    )
+    // .sort(
+    //   (a, b) =>
+    //     a.time.localeCompare(b.time) ||
+    //     (a.createdAt ?? "").localeCompare(b.createdAt ?? ""),
+    // ) sorts by TIME when done by camera
+    .sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? "")) // sorts by latest typed for demo
     .forEach((e) => {
       last[e.spaceId] = e.event;
     });

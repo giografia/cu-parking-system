@@ -1,6 +1,7 @@
 import { calcFee, timeToMinutes } from "./tariff";
 import { isVipPlate } from "./plates";
 
+export const EARLY_GRACE = 10; //minutes you can arrive early for free
 export const OVERSTAY_GRACE = 10; //minutes you can leave late for free
 export const OVERSTAY_RATE = 2; //extra time costs 2x the normal tariff
 
@@ -9,11 +10,19 @@ export function exitNote({ plate, entry, exit, booking }) {
   if (isVipPlate(plate)) return { type: "vip" };
   if (!booking) return { type: "paid", amount: calcFee(entry, exit) };
 
-  const minutes = timeToMinutes(exit) - timeToMinutes(booking.to);
-  if (minutes <= OVERSTAY_GRACE) return { type: "prepaid" };
-  return {
-    type: "overstay",
-    minutes,
-    amount: calcFee(booking.to, exit) * OVERSTAY_RATE,
-  };
+  //time parked before the booking started: normal tariff
+  const earlyEnd = exit < booking.from ? exit : booking.from; //left before it even started?
+  const early = timeToMinutes(earlyEnd) - timeToMinutes(entry);
+  const earlyFee = early > EARLY_GRACE ? calcFee(entry, earlyEnd) : 0;
+
+  //time parked after the booking ended: 2x tariff
+  const over = timeToMinutes(exit) - timeToMinutes(booking.to);
+  const overFee =
+    over > OVERSTAY_GRACE ? calcFee(booking.to, exit) * OVERSTAY_RATE : 0;
+
+  if (earlyFee && overFee)
+    return { type: "earlyOverstay", early, over, amount: earlyFee + overFee };
+  if (earlyFee) return { type: "earlyStay", minutes: early, amount: earlyFee };
+  if (overFee) return { type: "overstay", minutes: over, amount: overFee };
+  return { type: "prepaid" };
 }

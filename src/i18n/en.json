@@ -1,8 +1,7 @@
 {
   "app": {
     "name": "CU Parking",
-    "university": "Caucasus University",
-    "lotInfo": "Lot A · {{count}} spaces"
+    "university": "Caucasus University"
   },
   "nav": {
     "main": "Main navigation",
@@ -19,8 +18,7 @@
     "language": "Switch language",
     "otherLang": "ქართული",
     "themeToDark": "Switch to dark mode",
-    "themeToLight": "Switch to light mode",
-    "admin": "Admin"
+    "themeToLight": "Switch to light mode"
   },
   "sidebar": {
     "lotInfo": "Lot {{id}} has {{count}} spaces",
@@ -42,11 +40,6 @@
   "dashboard": {
     "title": "Parking overview",
     "subtitle": "Where you can park right now, and what it costs.",
-    "occupancy": "Occupancy",
-    "occupancySub": "{{used}} of {{total}} spaces are occupied or reserved",
-    "aiTitle": "AI suggestion",
-    "aiText": "The nearest free space to the main entrance is A7, about a 40 second walk.",
-    "aiButton": "View on map",
     "myBookings": "My bookings",
     "noBookings": "You have no bookings yet.",
     "vipTitle": "VIP plates",
@@ -59,7 +52,6 @@
   },
   "tariffs": {
     "title": "Tariffs",
-    "perHour": "Price per hour",
     "now": "Now",
     "day": "Day",
     "evening": "Evening",
@@ -85,9 +77,6 @@
       "booked": "pre-booked",
       "mine": "My booking",
       "vip": "VIP"
-    },
-    "mapTitle": {
-      "lot": "Lot {{id}}"
     },
     "closedToday": "Booking is closed for today. Parking opens at 08:00.",
     "vipNote": "VIP space: only plates on the VIP list can book it.",
@@ -122,7 +111,9 @@
     "openFull": "Open full log",
     "prepaid": "Paid with booking",
     "vip": "VIP · free",
-    "overstay": "Overstayed {{minutes}} min · {{amount}}"
+    "overstay": "Overstayed {{minutes}} min · {{amount}}",
+    "earlyStay": "{{minutes}} min early · {{amount}}",
+    "earlyOverstay": "Early {{early}} + over {{over}} min · {{amount}}"
   },
   "payment": {
     "title": "Payment",
@@ -142,8 +133,7 @@
       "expiryFormat": "Use MM/YY format",
       "expiryMonth": "Month must be 01–12",
       "expiryPast": "This card has expired",
-      "cvc": "CVC must be 3 digits",
-      "plate": "Format: AA-123-BB"
+      "cvc": "CVC must be 3 digits"
     },
     "plate": "License plate",
     "fillTest": "Fill in a test card"
@@ -171,7 +161,6 @@
     "empty": "No records yet",
     "errors": {
       "plate": "Enter a plate number",
-      "space": "Choose a space",
       "car": "Choose a car",
       "closed": "Parking is open 08:00–23:00",
       "alreadyParked": "This car is already parked",
@@ -185,9 +174,6 @@
       "walkIn": "Gate: allowed (walk-in)",
       "deny": "Gate: denied"
     },
-    "suggest": "Suggest best space",
-    "suggested": "Best space: {{id}} (out of {{count}} possible)",
-    "goTo": "Go to {{id}}",
     "predictedStay": "Predicted stay ≈ {{duration}} · {{count}} similar visits",
     "selectSpace": "Auto (best space)",
     "scan": {
@@ -204,6 +190,8 @@
     "rows_other": "{{count}} rows",
     "filter": "Show events",
     "receipt": {
+      "earlyStay": "Parked {{duration}} before the booking started. To pay: {{amount}}",
+      "earlyOverstay": "Parked {{early}} before the booking and {{over}} after it. To pay: {{amount}}",
       "paid": "To pay: {{amount}}",
       "prepaid": "Already paid with the booking. Nothing to pay.",
       "vip": "VIP. Nothing to pay.",
@@ -225,10 +213,7 @@
     "from": "From",
     "to": "To",
     "total": "Total",
-    "duration": "{{h}} h {{m}} min",
-    "invalid": "End time must be after start time",
-    "hours": "{{h}} h",
-    "minutes": "{{m}} min"
+    "invalid": "End time must be after start time"
   },
   "search": {
     "spaces": "Spaces",
@@ -283,7 +268,6 @@
   "myBookings": {
     "title": "My bookings",
     "empty": "You have no bookings today.",
-    "open": "Open my bookings",
     "close": "Close",
     "status": {
       "upcoming": "Upcoming",
@@ -291,7 +275,6 @@
       "ended": "Ended"
     },
     "time": "Time",
-    "plate": "Plate",
     "fee": "Fee",
     "bookedAt": "Booked at",
     "vipFree": "VIP · free",

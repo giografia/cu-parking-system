@@ -66,7 +66,7 @@ export default function LogEventForm() {
       );
 
       //Machine learning: k-NN predicts how long a walk-in will stay
-      const rain = localStorage.getItem("cu-rain") === "true";
+      const rain = localStorage.getItem("cu-rain") === "1";
       const prediction = myBooking
         ? null
         : predictStay({ plate: cleanPlate, time, rain });
@@ -132,7 +132,8 @@ export default function LogEventForm() {
         booking,
       });
 
-      if (booking) endBooking(booking.id, time); //frees the space
+      //frees the space (left before the start -> the booking stays)
+      if (booking && time >= booking.from) endBooking(booking.id, time);
       addLogEntry({
         plate: carPlate,
         spaceId: car.spaceId,
@@ -302,7 +303,7 @@ export default function LogEventForm() {
           <div
             role="status"
             className={`rounded-lg border-l-4 p-3.5 text-sm ${
-              receipt.note.type === "overstay"
+              ["overstay", "earlyOverstay"].includes(receipt.note.type)
                 ? "border-book-fg bg-book-bg text-book-fg"
                 : "border-free-fg bg-free-bg text-free-fg"
             }`}
@@ -314,6 +315,8 @@ export default function LogEventForm() {
             <p className="mt-2 font-semibold">
               {t(`traffic.receipt.${receipt.note.type}`, {
                 duration: formatDuration(receipt.note.minutes ?? 0, t),
+                early: formatDuration(receipt.note.early ?? 0, t),
+                over: formatDuration(receipt.note.over ?? 0, t),
                 amount: formatPrice(receipt.note.amount ?? 0),
               })}
             </p>

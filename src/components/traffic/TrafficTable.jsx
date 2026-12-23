@@ -16,6 +16,8 @@ const NOTE_VARIANT = {
   prepaid: "neutral",
   vip: "vip",
   overstay: "booked",
+  earlyStay: "info",
+  earlyOverstay: "booked",
 };
 
 const EVENT_ICON = {
@@ -27,9 +29,9 @@ const EVENT_ICON = {
 function noteText(note, t) {
   if (note.type === "paid")
     return t("log.paid", { amount: formatPrice(note.amount) });
-  if (note.type === "overstay")
-    return t("log.overstay", {
-      minutes: note.minutes,
+  if (["overstay", "earlyStay", "earlyOverstay"].includes(note.type))
+    return t(`log.${note.type}`, {
+      ...note,
       amount: formatPrice(note.amount),
     });
   if (note.type === "released")
