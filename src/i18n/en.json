@@ -115,7 +115,8 @@
     "vip": "VIP · free",
     "overstay": "Overstayed {{minutes}} min · {{amount}}",
     "earlyStay": "{{minutes}} min early · {{amount}}",
-    "earlyOverstay": "Early {{early}} + over {{over}} min · {{amount}}"
+    "earlyOverstay": "Early {{early}} + over {{over}} min · {{amount}}",
+    "freeStay": "Free · {{minutes}} min"
   },
   "payment": {
     "title": "Payment",
@@ -197,7 +198,8 @@
       "paid": "To pay: {{amount}}",
       "prepaid": "Already paid with the booking. Nothing to pay.",
       "vip": "VIP. Nothing to pay.",
-      "overstay": "Left {{duration}} after the booking ended. To pay: {{amount}}"
+      "overstay": "Left {{duration}} after the booking ended. To pay: {{amount}}",
+      "freeStay": "Stayed {{duration}} · free (up to 20 min)"
     }
   },
   "tariffsPage": {

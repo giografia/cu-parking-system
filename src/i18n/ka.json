@@ -115,7 +115,8 @@
     "vip": "VIP · უფასო",
     "overstay": "გადააცილა {{minutes}} წთ · {{amount}}",
     "earlyStay": "{{minutes}} წუთით ადრე · {{amount}}",
-    "earlyOverstay": "ადრე {{early}} + გადაცილება {{over}} წთ · {{amount}}"
+    "earlyOverstay": "ადრე {{early}} + გადაცილება {{over}} წთ · {{amount}}",
+    "freeStay": "უფასო · {{minutes}} წთ"
   },
   "payment": {
     "title": "გადახდა",
@@ -197,7 +198,8 @@
       "paid": "გადასახდელია: {{amount}}",
       "prepaid": "ჯავშნისას უკვე გადახდილია. დამატებით არაფერია გადასახდელი.",
       "vip": "VIP. გადასახდელი არაფერია.",
-      "overstay": "ჯავშნის დასრულებიდან გასულია {{duration}}. გადასახდელია: {{amount}}"
+      "overstay": "ჯავშნის დასრულებიდან გასულია {{duration}}. გადასახდელია: {{amount}}",
+      "freeStay": "დაყოვნება {{duration}} · უფასო (20 წუთამდე)"
     }
   },
   "tariffsPage": {

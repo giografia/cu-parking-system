@@ -1,4 +1,4 @@
-import { calcFee, timeToMinutes } from "./tariff";
+import { calcFee, timeToMinutes, walkInFee } from "./tariff";
 import { isVipPlate } from "./plates";
 
 export const EARLY_GRACE = 10; //minutes you can arrive early for free
@@ -20,7 +20,15 @@ export function joinBookings(list) {
 //what a car pays when it leaves -> the note saved in the traffic log
 export function exitNote({ plate, entry, exit, booking }) {
   if (isVipPlate(plate)) return { type: "vip" };
-  if (!booking) return { type: "paid", amount: calcFee(entry, exit) };
+  //walk-in: a short stop is free, otherwise the whole stay is paid
+  if (!booking) {
+    const amount = walkInFee(entry, exit);
+    if (amount > 0) return { type: "paid", amount };
+    return {
+      type: "freeStay",
+      minutes: timeToMinutes(exit) - timeToMinutes(entry),
+    };
+  }
 
   //time parked before the booking started: normal tariff
   const earlyEnd = exit < booking.from ? exit : booking.from; //left before it even started?
