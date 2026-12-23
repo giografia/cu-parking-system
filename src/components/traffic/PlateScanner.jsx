@@ -139,7 +139,7 @@ export default function PlateScanner({ onPlate }) {
         <button
           type="button"
           onClick={() => fileRef.current.click()}
-          className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-soft px-4 py-6 text-sm font-medium text-muted transition hover:border-brand hover:text-brand"
+          className="flex min-h-20 items-center justify-center gap-2.5 rounded-lg border-2 border-dashed border-line px-4 text-[15px] font-medium text-muted transition-colors hover:border-brand hover:text-brand"
         >
           <LuCamera size={18} /> {t("traffic.scan.upload")}
         </button>
@@ -149,7 +149,7 @@ export default function PlateScanner({ onPlate }) {
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            className="relative mx-auto w-fit cursor-crosshair touch-none select-none overflow-hidden rounded-xl border border-line"
+            className="relative mx-auto w-fit cursor-crosshair touch-none select-none overflow-hidden rounded-lg border border-line bg-asphalt"
           >
             <img
               ref={imgRef}
@@ -176,14 +176,14 @@ export default function PlateScanner({ onPlate }) {
               ))}
           </div>
 
-          <p className="text-xs text-muted">{t("traffic.scan.hint")}</p>
+          <p className="text-sm text-muted">{t("traffic.scan.hint")}</p>
 
           <div className="flex gap-2">
             <button
               type="button"
               onClick={handleRead}
               disabled={!box || !!start || status === "reading"}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-on-brand transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-primary flex-1"
             >
               {status === "reading" ? (
                 <LuLoaderCircle size={16} className="animate-spin" />
@@ -195,7 +195,7 @@ export default function PlateScanner({ onPlate }) {
             <button
               type="button"
               onClick={() => fileRef.current.click()}
-              className="rounded-lg border border-line px-3 py-2 text-sm text-fg transition hover:bg-soft"
+              className="btn btn-quiet"
             >
               {t("traffic.scan.change")}
             </button>
@@ -203,20 +203,20 @@ export default function PlateScanner({ onPlate }) {
               type="button"
               onClick={clearPhoto}
               aria-label={t("traffic.scan.remove")}
-              className="rounded-lg border border-line px-2.5 py-2 text-muted transition hover:border-danger hover:text-danger"
+              className="btn btn-quiet w-11 px-0 hover:border-danger! hover:text-danger!"
             >
               <LuX size={16} />
             </button>
           </div>
 
           {status === "done" && (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 text-sm">
               <span className="text-muted">{t("traffic.scan.result")}</span>
               {result.chars.map((c, i) => (
                 <span
                   key={i}
                   title={`${Math.round(c.confidence * 100)}%`}
-                  className={`rounded-md px-1.5 py-0.5 font-mono font-semibold ${
+                  className={`rounded-[4px] px-1.5 font-display text-lg leading-7 font-semibold ${
                     c.confidence > 0.8
                       ? "bg-free-bg text-free-fg"
                       : "bg-book-bg text-book-fg"
@@ -234,7 +234,9 @@ export default function PlateScanner({ onPlate }) {
           )}
 
           {status === "error" && (
-            <p className="text-xs text-danger">{t("traffic.scan.failed")}</p>
+            <p role="alert" className="text-sm text-danger">
+              {t("traffic.scan.failed")}
+            </p>
           )}
         </>
       )}

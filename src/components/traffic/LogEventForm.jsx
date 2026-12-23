@@ -5,7 +5,8 @@ import { useParking } from "../../context/ParkingContext";
 import { LOTS } from "../../data/lots";
 import { calcFee, timeToMinutes, formatDuration } from "../../lib/tariff";
 import { arrivalNote, isOpenAt, nowTime } from "../../lib/traffic";
-import SimBadge from "../ui/SimBadge";
+import { LuFlaskConical } from "react-icons/lu";
+import Plate from "../ui/Plate";
 import { formatPlate, isValidPlate } from "../../lib/plates";
 import { decide, gateFacts } from "../../lib/rules";
 import { suggestSpace } from "../../lib/optimize";
@@ -13,9 +14,8 @@ import PlateScanner from "./PlateScanner";
 import { predictStay } from "../../lib/stayModel";
 
 //Manually logging a vehicle in simulation, this will be done by a camera that monitors plate numbers on the gate in real life.
-const field =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-fg outline-none transition focus:border-brand";
-const label = "mb-1.5 block text-xs font-bold text-muted";
+const field = "field";
+const label = "field-label";
 
 export default function LogEventForm() {
   const { t } = useTranslation();
@@ -123,23 +123,29 @@ export default function LogEventForm() {
   }
 
   const tab = (id) =>
-    `flex-1 rounded-lg py-2 text-sm font-bold transition ${
-      event === id ? "bg-brand text-on-brand" : "text-muted hover:text-fg"
+    `min-h-10 rounded-md text-[15px] font-medium transition-colors ${
+      event === id
+        ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.12)]"
+        : "text-muted hover:text-fg"
     }`;
 
   return (
     <Card title={t("traffic.formTitle")}>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/*marks this form as a stand-in for the gate camera */}
-        <div className="flex items-start gap-2 rounded-xl bg-soft p-3">
-          <SimBadge />
-          <p className="text-xs text-muted">{t("traffic.simNote")}</p>
-        </div>
+        <p className="-mt-2 flex items-start gap-2 text-sm text-muted">
+          <LuFlaskConical aria-hidden="true" className="mt-0.5 shrink-0" />
+          {t("traffic.simNote")}
+        </p>
 
-        <div className="flex gap-1 rounded-xl bg-soft p-1">
+        <div
+          role="group"
+          className="grid grid-cols-2 gap-1 rounded-lg bg-page p-1"
+        >
           <button
             type="button"
             className={tab("entry")}
+            aria-pressed={event === "entry"}
             onClick={() => switchEvent("entry")}
           >
             {t("log.entry")}
@@ -147,6 +153,7 @@ export default function LogEventForm() {
           <button
             type="button"
             className={tab("exit")}
+            aria-pressed={event === "exit"}
             onClick={() => switchEvent("exit")}
           >
             {t("log.exit")}
@@ -163,7 +170,8 @@ export default function LogEventForm() {
                 onChange={(e) => setPlate(formatPlate(e.target.value))}
                 placeholder="TB-123-AB"
                 autoComplete="off"
-                className={`${field} uppercase tracking-wide`}
+                spellCheck={false}
+                className={`${field} font-display text-xl font-semibold tracking-[0.06em] uppercase`}
               />
             </div>
             <div>
@@ -200,7 +208,7 @@ export default function LogEventForm() {
           <div>
             <label className={label}>{t("traffic.car")}</label>
             {parkedPlates.length === 0 ? (
-              <p className="text-sm text-muted">{t("traffic.noCars")}</p>
+              <p className="text-muted">{t("traffic.noCars")}</p>
             ) : (
               <select
                 value={carPlate}
@@ -230,19 +238,26 @@ export default function LogEventForm() {
 
         {decision && (
           <div
-            className={`rounded-xl p-3 text-xs ${
+            role="status"
+            className={`rounded-lg border-l-4 p-3.5 text-sm ${
               decision.verdict === "deny"
-                ? "bg-danger/10 text-danger"
-                : "bg-free-bg text-free-fg"
+                ? "border-danger bg-occ-bg text-occ-fg"
+                : "border-free-fg bg-free-bg text-free-fg"
             }`}
           >
-            <p className="font-bold">
-              {decision.plate} · {t(`traffic.decision.${decision.verdict}`)}
-              {decision.verdict !== "deny" &&
-                ` · ${t("traffic.goTo", { id: decision.space })}`}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Plate plate={decision.plate} />
+              <span className="font-semibold">
+                {t(`traffic.decision.${decision.verdict}`)}
+              </span>
+              {decision.verdict !== "deny" && (
+                <span className="ml-auto font-display text-2xl leading-none font-semibold">
+                  {decision.space}
+                </span>
+              )}
+            </div>
             {decision.fired.map((r) => (
-              <p key={r.id} className="mt-1">
+              <p key={r.id} className="mt-2">
                 {t(`rules.${r.id}`)}
               </p>
             ))}
@@ -257,11 +272,15 @@ export default function LogEventForm() {
           </div>
         )}
 
-        {error && <p className="text-sm font-bold text-danger">{error}</p>}
+        {error && (
+          <p role="alert" className="font-medium text-danger">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-brand py-2.5 text-sm font-bold text-on-brand transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.98]"
+          className="btn btn-primary min-h-12 w-full text-base"
         >
           {event === "entry"
             ? t("traffic.submitEntry")

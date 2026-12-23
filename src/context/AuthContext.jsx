@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { supabase } from "../lib/supabase";
 
 const AuthContext = createContext(null);
@@ -62,6 +68,10 @@ export function AuthProvider({ children }) {
   async function signOut() {
     await supabase.auth.signOut();
   }
+  //stable, so effects can depend on them
+  const openLogin = useCallback(() => setLoginOpen(true), []);
+  const closeLogin = useCallback(() => setLoginOpen(false), []);
+
   const value = {
     user,
     role,
@@ -71,8 +81,8 @@ export function AuthProvider({ children }) {
     signUp,
     signOut,
     loginOpen,
-    openLogin: () => setLoginOpen(true),
-    closeLogin: () => setLoginOpen(false),
+    openLogin,
+    closeLogin,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

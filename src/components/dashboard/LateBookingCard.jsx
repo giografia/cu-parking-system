@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LuCloudRain, LuTimerReset, LuClock, LuTimerOff } from "react-icons/lu";
 import Card from "../ui/Card";
 import SimBadge from "../ui/SimBadge";
+import Plate from "../ui/Plate";
 import { useParking } from "../../context/ParkingContext";
 import { nowTime } from "../../lib/traffic";
 import { timeToMinutes } from "../../lib/tariff";
@@ -15,16 +16,18 @@ function Switch({ on, onChange, icon: Icon, label }) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={on}
       onClick={() => onChange(!on)}
-      className="flex items-center gap-2 whitespace-nowrap text-sm text-fg cursor-pointer"
+      className="flex min-h-11 items-center gap-2 rounded-md text-[15px] whitespace-nowrap text-fg"
     >
-      <Icon className="text-muted" />
+      <Icon aria-hidden="true" className="text-muted" />
       {label}
       <span
-        className={`relative h-5 w-9 rounded-full transition-colors ${on ? "bg-brand" : "bg-track"}`}
+        className={`relative h-6 w-10 rounded-full transition-colors ${on ? "bg-brand" : "bg-track"}`}
       >
         <span
-          className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+          className={`absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition-transform ${
             on ? "translate-x-4" : ""
           }`}
         />
@@ -107,66 +110,75 @@ export default function LateBookingsCard() {
   }, [auto, late, release]);
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-semibold text-fg">{t("late.title")}</h2>
-          <p className="text-sm text-muted">{t("late.hint")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Switch
-              on={rain}
-              onChange={setRain}
-              icon={LuCloudRain}
-              label={t("late.rain")}
-            />
-            <SimBadge label={t("sim.badge")} title={t("late.simRain")} />
-          </div>
+    <Card
+      title={t("late.title")}
+      action={
+        <span className="text-sm text-muted tabular">
+          {t("late.count", { count: late.length })}
+        </span>
+      }
+    >
+      <p className="-mt-2 text-sm text-muted">{t("late.hint")}</p>
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-y border-line py-1">
+        <div className="flex items-center gap-2">
           <Switch
-            on={auto}
-            onChange={setAuto}
-            icon={LuTimerReset}
-            label={t("late.auto")}
+            on={rain}
+            onChange={setRain}
+            icon={LuCloudRain}
+            label={t("late.rain")}
           />
+          <SimBadge title={t("late.simRain")} />
         </div>
+        <Switch
+          on={auto}
+          onChange={setAuto}
+          icon={LuTimerReset}
+          label={t("late.auto")}
+        />
       </div>
 
       {late.length === 0 ? (
-        <p className="mt-4 text-sm text-muted">{t("late.none")}</p>
+        <p className="text-muted">{t("late.none")}</p>
       ) : (
-        <ul className="mt-4 flex flex-col gap-3">
+        <ul className="-my-1 flex flex-col">
           {late.map((b) => {
             const pct = Math.round(b.risk * 100);
             const high = b.risk >= RELEASE_AT;
             return (
               <li
                 key={b.id}
-                className="flex flex-col gap-3 rounded-xl border border-line bg-soft px-4 py-3"
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-line py-3.5 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,11rem)_auto]"
               >
-                <div>
-                  <p className="font-semibold text-fg">
-                    {b.spaceId} · {b.plate}
-                  </p>
-                  <p className="flex items-center gap-1 text-xs text-muted">
-                    <LuClock /> {b.from}–{b.to} ·{" "}
+                <span className="font-display text-[30px] leading-none font-semibold">
+                  {b.spaceId}
+                </span>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <Plate plate={b.plate} />
+                  <p className="flex items-center gap-1.5 text-sm text-muted tabular">
+                    <LuClock aria-hidden="true" className="shrink-0" />
+                    {b.from}–{b.to},{" "}
                     {t("late.minutes", { count: b.minutesLate })}
                   </p>
                 </div>
 
-                <div>
-                  <div className="flex justify-between text-xs text-muted">
-                    <span>{t("late.risk")}</span>
-                    <span className="font-semibold text-fg">{pct}%</span>
+                <div className="col-span-2 sm:col-span-1">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted">{t("late.risk")}</span>
+                    <span
+                      className={`font-semibold tabular ${high ? "text-danger" : "text-fg"}`}
+                    >
+                      {pct}%
+                    </span>
                   </div>
-                  <div className="mt-1 h-2 rounded-full bg-track overflow-hidden">
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-track">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${riskColor(b.risk)}`}
+                      className={`h-full rounded-full transition-[width] duration-500 ${riskColor(b.risk)}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                   {high && (
-                    <p className="mt-1 text-xs text-danger">
+                    <p className="mt-1 text-[13px] font-medium text-danger">
                       {t("late.recommended")}
                     </p>
                   )}
@@ -175,13 +187,13 @@ export default function LateBookingsCard() {
                 <button
                   type="button"
                   onClick={() => release(b, false)}
-                  className={`flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold cursor-pointer transition-all active:scale-[0.98] ${
+                  className={`btn col-span-2 sm:col-span-1 ${
                     high
-                      ? "border-danger bg-danger text-white hover:opacity-90"
-                      : "border-danger/40 bg-danger/10 text-danger hover:bg-danger hover:text-white"
+                      ? "bg-danger text-white hover:opacity-90"
+                      : "border border-line text-danger hover:border-danger"
                   }`}
                 >
-                  <LuTimerOff />
+                  <LuTimerOff aria-hidden="true" />
                   {t("late.release")}
                 </button>
               </li>

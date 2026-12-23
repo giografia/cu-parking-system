@@ -1,9 +1,10 @@
 import { Fragment, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LuCar, LuMapPin, LuSearch } from "react-icons/lu";
+import { LuMapPin, LuSearch } from "react-icons/lu";
 import { useParking } from "../../context/ParkingContext";
 import Pill from "../ui/Pill";
+import Plate from "../ui/Plate";
 import { useAuth } from "../../context/AuthContext";
 
 const MAX = 5; //max results per group
@@ -94,11 +95,11 @@ export default function SearchBox() {
   const showList = open && query.trim() !== "";
 
   return (
-    <div className="relative flex items-center">
+    <div className="relative flex w-full items-center">
       <LuSearch
         aria-hidden="true"
         size={18}
-        className="pointer-events-none absolute left-3 text-muted"
+        className="pointer-events-none absolute left-3.5 text-muted"
       />
       <input
         type="search"
@@ -116,17 +117,17 @@ export default function SearchBox() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
-        className="h-11 w-full min-w-0 rounded-xl border border-line bg-surface pr-3 pl-10 text-sm text-fg placeholder:text-muted sm:w-56 transition duration-150 hover:border-brand focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
+        className="field pl-10 sm:w-64"
       />
 
       {showList && (
         <ul
           id="search-results"
           role="listbox"
-          className="absolute top-full left-0 z-20 mt-2 w-[min(20rem,calc(100vw-2rem))] animate-fade-up rounded-xl border border-line bg-surface p-1.5 shadow-lg"
+          className="absolute top-full left-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] animate-pop rounded-[10px] border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_23_42/0.35)]"
         >
           {results.length === 0 && (
-            <li className="px-3 py-2.5 text-sm text-muted">
+            <li className="px-2.5 py-2.5 text-sm text-muted">
               {t("search.empty")}
             </li>
           )}
@@ -137,7 +138,7 @@ export default function SearchBox() {
               {(i === 0 || results[i - 1].kind !== item.kind) && (
                 <li
                   role="presentation"
-                  className="px-3 pt-2 pb-1 text-xs font-bold text-muted"
+                  className="px-2.5 pt-2 pb-1 text-[13px] font-semibold text-muted"
                 >
                   {t(item.kind === "space" ? "search.spaces" : "search.plates")}
                 </li>
@@ -149,7 +150,7 @@ export default function SearchBox() {
                 onMouseDown={(e) => e.preventDefault()} //keep input focused, so onBlur doesn't close the list before the click
                 onMouseEnter={() => setActive(i)}
                 onClick={() => choose(item)}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
+                className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm ${
                   i === active ? "bg-soft" : ""
                 }`}
               >
@@ -160,7 +161,9 @@ export default function SearchBox() {
                       size={16}
                       className="shrink-0 text-muted"
                     />
-                    <span className="font-bold">{item.space.id}</span>
+                    <span className="font-display text-lg leading-none font-semibold">
+                      {item.space.id}
+                    </span>
                     <span className="text-muted">
                       {t("spaces.lot", { id: item.space.lotId })}
                     </span>
@@ -176,14 +179,7 @@ export default function SearchBox() {
                   </>
                 ) : (
                   <>
-                    <LuCar
-                      aria-hidden="true"
-                      size={16}
-                      className="shrink-0 text-muted"
-                    />
-                    <span className="font-bold tracking-wide">
-                      {item.plate}
-                    </span>
+                    <Plate plate={item.plate} />
                     <span className="ml-auto text-right text-xs text-muted">
                       {whereText(item.where)}
                     </span>

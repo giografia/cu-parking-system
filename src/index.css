@@ -1,72 +1,93 @@
 @import "tailwindcss";
 
+/*
+  Car park wayfinding.
+  Sign blue (CU blue is almost exactly the blue of a "P" parking sign),
+  concrete page, asphalt for the lot map, road-paint yellow for routes.
+*/
 :root {
-  --c-page: #f6f8fe;
+  --c-page: #eef0f3;
   --c-surface: #ffffff;
-  --c-fg: #101a33;
-  --c-muted: #5a6a8c;
-  --c-line: #e1e7f5;
-  --c-brand: #2563eb;
+  --c-fg: #1b1f24;
+  --c-muted: #5b6470;
+  --c-line: #d9dde3;
+  --c-brand: #1f5fa6;
+  --c-brand-ink: #174b85;
   --c-on-brand: #ffffff;
-  --c-side: #2563eb;
-  --c-soft: #e8effe;
-  --c-track: #e1e7f5;
-  --c-accent: #f59e42;
-  --c-on-accent: #1a1203;
-  --c-free-bg: #dcfce7;
-  --c-free-fg: #166534;
-  --c-occ-bg: #fee2e2;
-  --c-occ-fg: #991b1b;
-  --c-book-bg: #fef0dc;
-  --c-book-fg: #8a4b06;
-  --c-vip-bg: #ede9fe;
-  --c-vip-fg: #5b21b6;
-  --c-info-bg: #e8effe;
-  --c-info-fg: #1d4ed8;
-  --c-neutral-bg: #eef1f8;
-  --c-neutral-fg: #101a33;
-  --c-asphalt: #d5dcea;
-  --c-lot-line: #ffffff;
-  --c-curb: #b9c3d8;
-  --c-aisle-mark: #f5f7fc;
-  --c-car: #f1f4fa;
-  --c-car-glass: #6b7a99;
-  --c-danger: #dc2626;
+  --c-side: #1f5fa6;
+  --c-soft: #e6edf6;
+  --c-track: #e1e5ea;
+  --c-accent: #f2c230;
+  --c-on-accent: #1b1f24;
+  --c-free-bg: #ddf1e6;
+  --c-free-fg: #17683f;
+  --c-occ-bg: #fbe1de;
+  --c-occ-fg: #a8281e;
+  --c-book-bg: #fcebd2;
+  --c-book-fg: #8f4a00;
+  --c-vip-bg: #ece5fa;
+  --c-vip-fg: #5a2fa8;
+  --c-info-bg: #e6edf6;
+  --c-info-fg: #174b85;
+  --c-neutral-bg: #eceef1;
+  --c-neutral-fg: #1b1f24;
+  --c-danger: #b42318;
+  --c-plate: #ffffff;
+  --c-plate-ink: #15181c;
+
+  /* the lot map is asphalt in both themes */
+  --c-asphalt: #2e3238;
+  --c-lot-line: #e9ecef;
+  --c-curb: #4a5058;
+  --c-aisle-mark: #8a919a;
+  --c-bay-free: #3fb27f;
+  --c-bay-booked: #f0a23a;
+  --c-bay-vip: #a98bf0;
+  --c-bay-mine: #6aa5e8;
+  --c-car-glass: #20242a;
+  --c-evening: #133a66;
+
+  color-scheme: light;
 }
 
-/*dark mode colors*/
 [data-theme="dark"] {
-  --c-page: #0b1224;
-  --c-surface: #131c34;
-  --c-fg: #e5ecfa;
-  --c-muted: #9aa8c6;
-  --c-line: #24304d;
-  --c-brand: #6ca0ff;
-  --c-on-brand: #0a1020;
-  --c-side: #162447;
-  --c-soft: #1b2a4d;
-  --c-track: #24304d;
-  --c-accent: #f59e42;
-  --c-on-accent: #1a1203;
-  --c-free-bg: #14352a;
-  --c-free-fg: #86efac;
-  --c-occ-bg: #3f1d22;
-  --c-occ-fg: #fca5a5;
+  --c-page: #14171b;
+  --c-surface: #1c2026;
+  --c-fg: #e7eaee;
+  --c-muted: #98a1ad;
+  --c-line: #2d333b;
+  --c-brand: #6aa5e8;
+  --c-brand-ink: #8dbcf0;
+  --c-on-brand: #0d1a2a;
+  --c-side: #173d69;
+  --c-soft: #1f2b3a;
+  --c-track: #2d333b;
+  --c-accent: #f2c230;
+  --c-on-accent: #1b1f24;
+  --c-free-bg: #163527;
+  --c-free-fg: #7fdcaa;
+  --c-occ-bg: #3d1d1b;
+  --c-occ-fg: #f4a59c;
   --c-book-bg: #3a2a12;
-  --c-book-fg: #fcd34d;
-  --c-vip-bg: #2e2252;
-  --c-vip-fg: #c4b5fd;
-  --c-info-bg: #1b2a4d;
-  --c-info-fg: #9dbbff;
-  --c-neutral-bg: #1d2847;
-  --c-neutral-fg: #e5ecfa;
-  --c-asphalt: #1a2340;
-  --c-lot-line: #8fa0c8;
-  --c-curb: #2b3760;
-  --c-aisle-mark: #2e3a63;
-  --c-car: #3a4770;
-  --c-car-glass: #0f1730;
-  --c-danger: #f87171;
+  --c-book-fg: #f6c27a;
+  --c-vip-bg: #2a2246;
+  --c-vip-fg: #c8b5fa;
+  --c-info-bg: #1f2b3a;
+  --c-info-fg: #8dbcf0;
+  --c-neutral-bg: #252a31;
+  --c-neutral-fg: #e7eaee;
+  --c-danger: #f28b82;
+  --c-plate: #f3f4f6;
+  --c-plate-ink: #15181c;
+
+  --c-asphalt: #262a30;
+  --c-lot-line: #c9ced5;
+  --c-curb: #3a4048;
+  --c-aisle-mark: #6b727b;
+  --c-car-glass: #15181c;
+  --c-evening: #3d6797;
+
+  color-scheme: dark;
 }
 
 @keyframes draw-route {
@@ -85,15 +106,20 @@
     opacity: 1;
   }
 }
+
 @theme {
   --font-sans:
-    "Manrope", "Noto Sans Georgian", ui-sans-serif, system-ui, sans-serif;
-  --animate-fade-up: fade-up 0.3s ease-out;
+    "Barlow", "Noto Sans Georgian Variable", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-display:
+    "Barlow Condensed", "Noto Sans Georgian Variable", ui-sans-serif, system-ui,
+    sans-serif;
+  --animate-pop: pop 0.16s ease-out;
 
-  @keyframes fade-up {
+  @keyframes pop {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(-4px);
     }
     to {
       opacity: 1;
@@ -109,6 +135,7 @@
   --color-muted: var(--c-muted);
   --color-line: var(--c-line);
   --color-brand: var(--c-brand);
+  --color-brand-ink: var(--c-brand-ink);
   --color-on-brand: var(--c-on-brand);
   --color-side: var(--c-side);
   --color-soft: var(--c-soft);
@@ -127,18 +154,129 @@
   --color-info-fg: var(--c-info-fg);
   --color-neutral-bg: var(--c-neutral-bg);
   --color-neutral-fg: var(--c-neutral-fg);
+  --color-danger: var(--c-danger);
+  --color-plate: var(--c-plate);
+  --color-plate-ink: var(--c-plate-ink);
   --color-asphalt: var(--c-asphalt);
   --color-lot-line: var(--c-lot-line);
   --color-curb: var(--c-curb);
   --color-aisle-mark: var(--c-aisle-mark);
-  --color-car: var(--c-car);
+  --color-bay-free: var(--c-bay-free);
+  --color-bay-booked: var(--c-bay-booked);
+  --color-bay-vip: var(--c-bay-vip);
+  --color-bay-mine: var(--c-bay-mine);
   --color-car-glass: var(--c-car-glass);
-  --color-danger: var(--c-danger);
+  --color-evening: var(--c-evening);
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     background: var(--c-page);
     color: var(--c-fg);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Georgian has no condensed cut in Barlow: narrow the Noto fallback instead */
+  .font-display {
+    font-stretch: 82%;
+  }
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--c-brand);
+    outline-offset: 2px;
+  }
+  :where(svg g[role="button"]):focus-visible {
+    outline: none;
+  }
+  select {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--c-brand) 25%, transparent);
+  }
+}
+
+@layer components {
+  /* shared form control look */
+  .field {
+    height: 2.75rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+    padding-inline: 0.75rem;
+    font-size: 15px;
+    color: var(--c-fg);
+    transition: border-color 0.15s;
+  }
+  .field:hover {
+    border-color: color-mix(in srgb, var(--c-brand) 50%, var(--c-line));
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--c-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-brand) 20%, transparent);
+  }
+  .field::placeholder {
+    color: var(--c-muted);
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding-inline: 1rem;
+    font-size: 15px;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      opacity 0.15s;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .btn-primary {
+    background: var(--c-brand);
+    color: var(--c-on-brand);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: var(--c-brand-ink);
+  }
+  .btn-quiet {
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+    color: var(--c-fg);
+  }
+  .btn-quiet:not(:disabled):hover {
+    border-color: var(--c-brand);
+    color: var(--c-brand);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
