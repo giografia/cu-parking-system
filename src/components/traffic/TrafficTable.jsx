@@ -18,6 +18,7 @@ const NOTE_VARIANT = {
   overstay: "booked",
   earlyStay: "info",
   earlyOverstay: "booked",
+  freeStay: "free",
 };
 
 const EVENT_ICON = {

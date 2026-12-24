@@ -16,7 +16,7 @@ export function timeToMinutes(hhmm) {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
 }
-
+export const FREE_MINUTES = 20;
 //adds up the price minute by minute, so a booking that crosses
 // 18:00 is charged the right rate for each part.
 //returns 0 for an invalid booking (end before start, or outside opening hours).
@@ -33,6 +33,10 @@ export function calcFee(from, to) {
     total += tariff.price / 60;
   }
   return Math.round(total * 100) / 100;
+}
+export function walkInFee(entry, exit) {
+  const stay = timeToMinutes(exit) - timeToMinutes(entry);
+  return stay <= FREE_MINUTES ? 0 : calcFee(entry, exit);
 }
 // "08:00", "08:30", … "23:00"
 export const TIME_OPTIONS = [];
