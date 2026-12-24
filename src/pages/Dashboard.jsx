@@ -22,17 +22,19 @@ export default function Dashboard() {
         subtitle={t("dashboard.subtitle")}
       />
 
-      {/*two independent columns, so a short panel never leaves a gap */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-5">
+      {/*one shared grid, so cards on the left line up with the ones on the right */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 md:col-span-2 xl:col-span-1 xl:row-span-2">
           <GuidanceBoard spaces={spaces} />
-          {isAdmin && <LateBookingsCard />}
         </div>
-        <div className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-1">
-          <MyBookingsCard />
-          <TariffsCard />
-          {isAdmin && <VipPlatesCard />}
-        </div>
+        {isAdmin && (
+          <div className="grid grid-cols-1 md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-3">
+            <LateBookingsCard />
+          </div>
+        )}
+        <MyBookingsCard />
+        <TariffsCard />
+        {isAdmin && <VipPlatesCard />}
       </div>
 
       {isAdmin ? <TrafficLogCard /> : <MyHistoryCard />}
