@@ -49,7 +49,7 @@ export default function GuidanceBoard({ spaces }) {
         </p>
       </div>
 
-      <ul className="flex flex-col">
+      <ul className="flex grow flex-col">
         {LOTS.map((lot) => {
           const lotSpaces = spaces.filter((s) => s.lotId === lot.id);
           const free = lotSpaces.filter((s) => s.status === "free").length;
@@ -58,7 +58,7 @@ export default function GuidanceBoard({ spaces }) {
           return (
             <li
               key={lot.id}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-t border-white/10 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:gap-x-6 sm:px-6"
+              className="grow grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-t border-white/10 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:gap-x-6 sm:px-6"
             >
               <button
                 type="button"
